@@ -148,6 +148,29 @@ const NAMEN = {
     ["Komischer Kerl", "Sieg je Tour zufällig ±10 %, redet wirr"], ["Schlafwandler", "schläft langsamer, 2-mal wecken"],
   ],
 
+  // 🟥 RANGDUELL: der alte Boss je Stufe mit Begrüßung, Reihenfolge = Stufe
+  rivalen: [
+    ["Obarotz Quieka", "Du? Größa als ich? HAHA!"],            // 🟥 Stufe 1 auf 2
+    ["Langfinga Nox", "Dein Zahn is schon meiner."],           // 🟥 Stufe 2 auf 3
+    ["Knochnmühl Brakka", "Ich mahl dich zu Gammel."],         // 🟥 Stufe 3 auf 4
+    ["Da Dicke Zwo", "Hab schon zwei wie dich gefressn."],     // 🟥 Stufe 4 auf 5
+    ["Gusskopp da Alte", "Mein Thron. Mein Krach. GEH!"],      // 🟥 Stufe 5 auf 6
+  ],
+  duell: {                                      // 🟩 KNOPF/AUFTRAG und 🟪 SPRUCH im Rangduell
+    knopf: "Rangduell!",                        // 🟩
+    antwort: ["Draufhaun", "Ducken", "Brüllen"],               // 🟩 Reihenfolge nicht ändern
+    ansage: ["ER HOLT AUS!", "VERSTECKT SICH HINTERM BLECH!", "STEHT OFFEN DA!"],   // 🟪 Reihenfolge nicht ändern
+    ziele: ["Arm", "Bein", "Schädel"],          // 🟨 worauf er haut
+    zielAb: ["ARM AB! Er haut schwächa.", "BEIN AB! Er wird langsam.", "SCHÄDEL OFFN! Jeda Treffa sitzt."],         // 🟪
+    bereit: "Da is wer im Weg! Rangduell!",     // 🟪 genug XP für die nächste Stufe
+    blind: "Seh nix... wart...",                // 🟪 ein Auge fehlt
+    los: "ER ODA ICH!",                         // 🟪
+    folge: {                                    // 🟪 was nach jeder Antwort passiert
+      KONTER: "Geduckt! Und gekontert!", HALB: "Kein Bein. Nur halb geduckt.", KASSIERT: "Voll aufs Maul!", BEIDE: "Beide getroffn!", SPAET: "Zu langsam!",
+      SCHISS: "Er hat Schiss! Nächsta sitzt doppelt!", BLECH: "Klong. Nur Blech.", ERHOLT: "Chance weg. Er verschnauft.", TREFFER: "VOLL DRAUF!",
+    },
+  },
+
   // 🏆 ERFOLGE: Name, Bedingung. Reihenfolge nicht ändern. 96 bis 100 sind geheim.
   erfolge: [
     ["Erster Krach", "1 Sieg"], ["Kloppe kriegt man", "10 Siege"], ["Hundert Hiebe", "100 Siege"], ["Ganz viel Krach", "500 Siege"], ["Tausend Platt", "1.000 Siege"],
@@ -318,6 +341,23 @@ const GRAFIK = {
   .bericht { list-style: none; padding: 0; font-size: 18px; }
   .bericht li { border-bottom: 1px solid var(--kante); padding: 4px 0; }
 
+  .duellknopf { font-family: var(--laut); font-size: 26px; line-height: 1; min-height: 54px; }
+  #kampf { padding: 12px; background: #120d0a; }
+  #kampf[open] { display: grid; gap: 8px; }
+  #kampf canvas { background: #000; }
+  .balken { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 14px; }
+  .balken > div:last-child { text-align: right; }
+  .balken .messer { margin-top: 3px; background: #3a120b; } .balken > div:last-child i { margin-left: auto; background: var(--rot); }
+  .ansage { min-height: 56px; display: grid; place-items: center; text-align: center; font-size: 26px; line-height: 28px; }
+  .ansage.jetzt { background: var(--senf); color: #1b0f09; } .ansage.gut { color: #a9c94a; } .ansage.mies { color: #ff7a5f; }
+  .frist { height: 8px; background: #2a211c; } .frist i { display: block; height: 100%; width: 0; background: var(--senf); }
+  .drei { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .drei button { padding: 6px 4px; }
+  #antworten button { min-height: 68px; font-family: var(--laut); font-size: 21px; line-height: 1; background: #1b0f09; border-color: var(--rost); }
+  #ziele button { font-size: 15px; line-height: 1.2; } #ziele button[aria-pressed="true"] { border-color: var(--senf); color: var(--senf); }
+  #ziele small { display: block; font-size: 14px; letter-spacing: 3px; }
+  #kampf .klein { margin: 0; }
+
   @media (min-width: 800px) {
     body { grid-template-columns: 420px 320px; column-gap: 28px; align-content: center; }
     .kopf, .hinweise { grid-column: 1 / -1; }
@@ -345,6 +385,7 @@ const GRAFIK = {
     <button id="kFuettern"></button><button id="kRaufen"></button>
     <button id="kSchlafen"></button><button id="kSammeln"></button>
   </div>
+  <button id="kDuell" class="haupt duellknopf" hidden></button>
 </main>
 <div id="ansage" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
 
@@ -381,10 +422,23 @@ const GRAFIK = {
 </aside>
 
 <dialog id="dlg" aria-labelledby="dlgTitel"><h2 id="dlgTitel"></h2><div id="dlgInhalt"></div><div class="stapel" id="dlgTasten"></div></dialog>
+<dialog id="kampf" aria-labelledby="bossName">
+  <div class="balken">
+    <div><span id="ichName"></span><div class="messer"><i id="ichLp"></i></div></div>
+    <div><span id="bossName"></span><div class="messer"><i id="bossLp"></i></div></div>
+  </div>
+  <canvas id="kampfBild" width="736" height="524" role="img" aria-label="Rangduell"></canvas>
+  <div class="ansage laut" id="kAnsage" role="alert"></div>
+  <div class="frist" aria-hidden="true"><i id="kFrist"></i></div>
+  <p class="klein" id="zielText">Worauf soll er haun?</p>
+  <div class="drei" id="ziele"><button id="ziel0"></button><button id="ziel1"></button><button id="ziel2"></button></div>
+  <div class="drei" id="antworten"><button id="antwort0"></button><button id="antwort1"></button><button id="antwort2"></button></div>
+  <button id="kAufgeben">Aufgeben</button>
+</dialog>
 
 <script>
 "use strict";
-const APP_VERSION = "0.4.0";
+const APP_VERSION = "0.5.0";
 
 // <REGELN> ------------------------------------------------------------
 // Grundregeln wie spiel.h in der Firmware. Abenteuer, Wunden, Tod, Werkstatt, Macken und
@@ -435,14 +489,14 @@ function neuesSpiel(jetzt, name = 0) {
   return { fraktion: 0, nummer: 0, zeit: jetzt, auftragEnde: 0, xp: 0, futter: 0,
            satt: 60, energie: 80, laune: 70, zustand: 100, krawall: 20, schlaeft: 0,
            auftragArt: 0, wunde: 0, heilung: 0, narben: 0, verband: 0, waffe: 0, panzer: 0, krempel: 0,
-           name, geburt: jetzt, eisen: 0, trank: 0, tot: 0, schrott: 0, kerne: 0, infektion: 0, rache: 0,
+           name, rang: 0, wut: 0, geburt: jetzt, eisen: 0, trank: 0, tot: 0, schrott: 0, kerne: 0, infektion: 0, rache: 0,
            glaube: GLAUBE_START, farbe: 0, koerper: Array(TEILE).fill(0), dinge: Array(60).fill(0), verdorben: Array(12).fill(0), flickwerk: [0, 0, 0], traits: [],
            z: Object.fromEntries(ZAEHLER.map(k => [k, 0])), stunden: Object.fromEntries(STUNDEN.map(k => [k, 0])),
            gegner: Array(15).fill(0), erfolge: [0, 0, 0, 0], chronik: [], ahnen: [] };
 }
 const hat = (s, t) => s.traits.includes(t);
 const verluste = s => s.koerper.filter(k => k === 1).length;
-const wundenGrenze = s => s.eisen ? 3 : 3 + stufe(s.xp, s.fraktion);   // so viele schwere Wunden = Tod
+const wundenGrenze = s => s.eisen ? 3 : 3 + s.rang;   // so viele schwere Wunden = Tod
 const saftMax = s => hat(s, TRAIT.FETT) ? 80 : 100;
 const bemalt = (s, f) => s.farbe === f && s.glaube >= GLAUBE_FARBE;     // Farbe wirkt nur, wenn er dran glaubt
 const glaubeBonus = s => s.glaube >= 80 ? 8 : s.glaube >= 50 ? 4 : 0;
@@ -597,7 +651,7 @@ function zurueckpfeifen(s) {              // ohne Beute, Saft bleibt verbraucht
   return "OK";
 }
 function chancen(s, art) {
-  const a = ABENTEUER[art], n = stufe(s.xp, s.fraktion), k = s.koerper;
+  const a = ABENTEUER[art], n = s.rang, k = s.koerper;
   const augen = (k[0] === 1) + (k[1] === 1), bonus = k.reduce((x, v) => x + (v > 1 ? ERSATZ_BONUS[v - 1] : 0), 0);
   const waffe = k[3] === 1 ? null : ding(s, s.waffe), panzer = k[2] === 1 ? null : ding(s, s.panzer);   // Arm ab = Platz nutzlos
   const sieg = a.sieg + n * 4 + dingBonus(waffe) + bonus + Math.min(10, s.ahnen.length) + glaubeBonus(s) - augen * 10
@@ -615,7 +669,7 @@ function wuerfel(saat) { return n => { saat ^= saat << 13; saat ^= saat >>> 17; 
 function abenteuerFertig(s, jetzt, saat) {
   if (!s.auftragEnde || !s.auftragArt || jetzt < s.auftragEnde) return null;
   const wurf = wuerfel(saat); wurf(100); wurf(100);
-  const art = s.auftragArt, a = ABENTEUER[art], c = chancen(s, art), n = stufe(s.xp, s.fraktion), z = s.z;
+  const art = s.auftragArt, a = ABENTEUER[art], c = chancen(s, art), n = s.rang, z = s.z;
   const b = { art, sieg: false, xp: 0, gammel: 0, schrott: 0, ding: 0, doppelt: false, kern: 0, verband: 0, wunde: 0, ohr: false,
               schwer: 0, gehalten: 0, infiziert: false, gegner: wurf(5), rache: false, trait: 0, gerettet: false, tod: false,
               vorWunde: s.wunde, chance: c.sieg, waffe: s.koerper[3] === 1 ? null : ding(s, s.waffe), panzer: !!s.panzer && s.koerper[2] !== 1,
@@ -688,7 +742,7 @@ function abenteuerFertig(s, jetzt, saat) {
   if (b.ding || b.kern) { z.funde++; z.heuteFund++; z.ohneFund = 0; if (b.doppelt) z.doppelt++; } else z.ohneFund++;
   if (s.wunde === 3) z.warDrei = 1;
 
-  // Tod, erst nach den XP: ein Aufstieg in letzter Sekunde rettet ihn
+  // Tod: es zählt der erkämpfte Rang, nicht die XP
   if (b.schwer && verluste(s) >= wundenGrenze(s)) {
     if (s.eisen && s.trank === 1) { s.trank = 2; s.koerper[b.schwer - 1] = 2; b.gerettet = true; z.trank++; }
     else { s.tot = 1; b.tod = true; }
@@ -698,7 +752,7 @@ function abenteuerFertig(s, jetzt, saat) {
   if (b.tod) {                            // Grabstein: Name, Stufe, XP, Tour, Gegner, Zeit, Tage, Erbe, Eisen, Narben + 3 Einträge
     const erbe = s.traits.length ? s.traits[wurf(s.traits.length)] : ERBE[wurf(ERBE.length)];
     const letzte = [0, 1, 2].flatMap(i => s.chronik[i] || [0, 0, 0, 0, 0, 0, 0, 0]);
-    s.ahnen.unshift([s.name, stufe(s.xp, s.fraktion), s.xp, art, b.gegner, jetzt, Math.max(0, Math.trunc((jetzt - s.geburt) / 86400)), erbe, s.eisen, s.narben, ...letzte]);
+    s.ahnen.unshift([s.name, s.rang, s.xp, art, b.gegner, jetzt, Math.max(0, Math.trunc((jetzt - s.geburt) / 86400)), erbe, s.eisen, s.narben, ...letzte]);
     s.ahnen.length = Math.min(30, s.ahnen.length);
   }
   return b;
@@ -778,9 +832,79 @@ function trankKaufen(s) {                 // nur Eisenmodus, einmal je Kreatur
   const e = zahlen(s, PREIS.trank); if (e === "OK") s.trank = 1; return e;
 }
 
+// ---- Rangduell: XP machen ihn reif, den Rang muss er sich vom alten Boss holen ----
+// Ansage des Gegners: 0 = Hieb, 1 = Deckung, 2 = offen. Antwort: 0 = Draufhaun, 1 = Ducken, 2 = Brüllen, -1 = zu spät.
+// Richtig ist: Hieb -> Ducken, Deckung -> Brüllen, offen -> Draufhaun. Im Duell stirbt niemand, es gibt keine Wunden.
+// lp = Lebenspunkte des Bosses, hieb = sein Schaden, zeit = Bedenkzeit in ms, finte = Prozent angetäuschter Ansagen
+const DUELL = [
+  { lp:  95, hieb: 19, zeit: 2600, finte:  0 },
+  { lp: 115, hieb: 21, zeit: 2300, finte:  0 },
+  { lp: 135, hieb: 24, zeit: 2100, finte: 15 },
+  { lp: 160, hieb: 27, zeit: 1900, finte: 20 },
+  { lp: 190, hieb: 30, zeit: 1700, finte: 25 },
+];
+const DUELL_SAFT = 20, DUELL_RUNDEN = 50, DUELL_WUT = 8;   // Wut: je Pleite in Folge ist der Boss 8 % schwächer, höchstens 5-mal
+const TREFFER_AB = 3;                                      // so oft auf dasselbe Teil hauen, dann ist es ab
+const duellReif = s => !s.tot && s.rang < stufe(s.xp, s.fraktion);
+function duellPruefen(s) {
+  if (beschaeftigt(s) || !duellReif(s)) return "GEHT_NICHT";
+  if (s.wunde >= 3 || s.zustand < 25) return "ZU_KAPUTT";
+  return s.energie < DUELL_SAFT ? "ZU_MUEDE" : "OK";
+}
+function duellStart(s, saat) {            // ändert den Spielstand nicht, das macht erst duellEnde
+  const d = DUELL[Math.min(4, s.rang)], k = s.koerper, weg = i => k[i] === 1, gut = i => Math.max(0, k[i] - 2);   // gut: 0 bis 4 ab Ersatzstufe 1
+  const waffe = weg(3) ? null : ding(s, s.waffe), panzer = weg(2) ? null : ding(s, s.panzer);
+  const lp = Math.round(60 + s.zustand * 0.4 - s.wunde * 10), boss = Math.round(d.lp * (1 - Math.min(5, s.wut) * DUELL_WUT / 100));
+  return { rang: s.rang, wurf: wuerfel(saat), runde: 0, vorher: [-1, -1], lp, lpMax: lp, boss, bossMax: boss, hieb: d.hieb, finte: d.finte,
+           schlag: 10 + dingBonus(waffe) * 0.3 + gut(2) + gut(3) + glaubeBonus(s) / 2 - (weg(3) ? 3 : 0) - (weg(2) ? 1 : 0),
+           schutz: Math.min(0.6, dingBonus(panzer) * 0.01 + gut(7) * 0.03), weich: weg(7) ? 1.2 : 1,
+           beine: weg(4) + weg(5), konter: 0.4 + (gut(4) + gut(5)) * 0.05, bruell: weg(6) ? 1.4 : 2 + gut(6) * 0.1,
+           zeit: d.zeit + (gut(0) + gut(1)) * 40, blind: (weg(0) + weg(1)) * 300,      // je fehlendem Auge kommt die Ansage 0,3 s später
+           schiss: 1, treffer: [0, 0, 0], ansage: 0, schein: 0, ende: "" };            // treffer: Arm, Bein, Schädel des Bosses
+}
+const bossTeilAb = (k, i) => k.treffer[i] >= TREFFER_AB;
+const duellZeit = k => k.zeit * (bossTeilAb(k, 1) ? 1.25 : 1);
+function duellAnsage(k) {
+  const w = k.wurf(100); let a = w < 45 ? 0 : w < 70 ? 1 : 2;
+  if (k.vorher[0] === a && k.vorher[1] === a) a = (a + 1 + k.wurf(2)) % 3;            // nie dreimal dasselbe
+  k.vorher = [a, k.vorher[0]]; k.runde++; k.ansage = k.schein = a;
+  if (k.wurf(100) < k.finte) k.schein = (a + 1 + k.wurf(2)) % 3;                      // tut erst so, als ob
+  return a;
+}
+function duellAntwort(k, antwort, ziel) {
+  const f = { art: "", aus: 0, ein: 0, ab: -1 }, streu = () => 0.9 + k.wurf(21) / 100;
+  const treffen = m => { f.aus = Math.max(1, Math.round(k.schlag * m * k.schiss * (bossTeilAb(k, 2) ? 1.3 : 1) * streu())); k.schiss = 1; k.boss = Math.max(0, k.boss - f.aus); };
+  const stecken = m => { f.ein = Math.max(1, Math.round(k.hieb * m * (bossTeilAb(k, 0) ? 0.65 : 1) * k.weich * (1 - k.schutz) * streu())); k.lp = Math.max(0, k.lp - f.ein); };
+  const erholen = () => { k.boss = Math.min(k.bossMax, k.boss + Math.round(k.bossMax * 0.06)); };   // sonst gewinnt, wer sich nur duckt
+  if (k.ansage === 0) {
+    if (antwort === 1) { f.art = k.beine ? "HALB" : "KONTER"; if (k.beine) stecken(k.beine * 0.4); else treffen(k.konter); }
+    else { f.art = antwort < 0 ? "SPAET" : antwort ? "KASSIERT" : "BEIDE"; if (!antwort) treffen(0.5); stecken(1); }
+  } else if (k.ansage === 1) {
+    if (antwort === 2) { f.art = "SCHISS"; k.schiss = k.bruell; }
+    else if (antwort === 0) { f.art = "BLECH"; stecken(0.3); }
+    else { f.art = "ERHOLT"; erholen(); }
+  } else if (antwort === 0) {
+    f.art = "TREFFER"; treffen(1);
+    if (!bossTeilAb(k, ziel) && ++k.treffer[ziel] === TREFFER_AB) f.ab = ziel;
+  } else { f.art = "ERHOLT"; erholen(); }
+  f.gut = ["KONTER", "HALB", "SCHISS", "TREFFER"].includes(f.art);
+  k.ende = !k.boss ? "SIEG" : !k.lp ? "PLEITE" : k.runde >= DUELL_RUNDEN ? "ZU_LANG" : "";
+  return f;
+}
+function duellEnde(s, k) {                // null, wenn das Duell nicht mehr zum Spielstand passt (z. B. zweites Fenster)
+  if (!k.ende || s.rang !== k.rang || !duellReif(s)) return null;
+  const sieg = k.ende === "SIEG", e = { sieg, schrott: 0, blech: sieg ? Math.round((1 - k.lp / k.lpMax) * 15) : 15 };
+  s.energie = Math.max(0, s.energie - DUELL_SAFT); s.zustand = Math.max(10, s.zustand - e.blech);
+  if (sieg) {
+    s.rang++; s.wut = 0; e.schrott = s.rang * 10; s.schrott += e.schrott; s.z.schrott += e.schrott;
+    s.glaube = grenze(s.glaube + 15, 0, 100); s.krawall = Math.max(0, s.krawall - 30); s.laune = grenze(s.laune + 20, 0, 100);
+  } else { s.wut = Math.min(5, s.wut + 1); s.glaube = Math.max(0, s.glaube - 5); s.laune = Math.max(0, s.laune - 10); }
+  return e;
+}
+
 // Bedingungen der Erfolge, gleiche Reihenfolge wie NAMEN.erfolge. b = Tour-Ergebnis (oder leer), u = {stunde, offline, test}
 const tage = s => (s.zeit - s.geburt) / 86400, selten = (s, r) => s.dinge.some((n, i) => n && i % 5 + 1 === r) || s.verdorben.includes(r);
-const legendaer = s => selten(s, 4), narbe = (s, i) => !!(s.narben >>> i & 1), rang = s => stufe(s.xp, s.fraktion);
+const legendaer = s => selten(s, 4), narbe = (s, i) => !!(s.narben >>> i & 1), rang = s => s.rang;
 const ERFOLG = [
   s => s.z.siege >= 1, s => s.z.siege >= 10, s => s.z.siege >= 100, s => s.z.siege >= 500, s => s.z.siege >= 1000,
   s => s.z.pleiten >= 1, s => s.z.pleiten >= 10, (s, b) => b.sieg && b.wiederDa, s => s.z.folge >= 3, s => s.z.folge >= 10,
@@ -821,24 +945,25 @@ function erfolgePruefen(s, b, u) {
 // </REGELN>
 
 // <FORMAT> ------------------------------------------------------------
-// Spielstand-Datei, Version 4 (liest auch Version 1 bis 3). Beschreibung: SPIELSTAND.md
-const FORMAT = "krawallgotchi", FORMAT_VERSION = 4;
+// Spielstand-Datei, Version 5 (liest auch Version 1 bis 4). Beschreibung: SPIELSTAND.md
+const FORMAT = "krawallgotchi", FORMAT_VERSION = 5;
 const FELDER_V1 = ["version", "fraktion", "nummer", "zeit", "auftragRest", "xp", "futter",
                 "satt", "energie", "laune", "zustand", "krawall", "schlaeft"];
 const FELDER_V2 = [...FELDER_V1, "auftragArt", "wunde", "heilung", "narben", "verband", "besitz", "waffe", "panzer", "krempel"];
 const EINFACH_V3 = ["name", "geburt", "eisen", "trank", "tot", "schrott", "kerne", "rache"];
 const LISTEN = ["koerper", "dinge", "verdorben", "flickwerk", "traits", "z", "stunden", "gegner", "erfolge", "chronik", "ahnen"];
 const FELDER_V3 = [...FELDER_V2.filter(f => f !== "besitz"), ...EINFACH_V3, "infektion", ...LISTEN];
-const FELDER = [...FELDER_V3, "glaube", "farbe"];
+const FELDER_V4 = [...FELDER_V3, "glaube", "farbe"];
+const FELDER = [...FELDER_V4, "rang", "wut"];
 const VIEL = 4294967295, REST_MAX = 60000, EINTRAG = 8, GRAB = 34;
 const OBERGRENZE = { version: 1e6, fraktion: 2, nummer: VIEL, zeit: VIEL, auftragRest: 28800,
                      xp: VIEL, futter: VIEL, satt: 10000, energie: 10000, laune: 10000, zustand: 10000, krawall: 10000, schlaeft: 1,
                      auftragArt: 3, wunde: 3, heilung: HEILEN_H * 100, narben: 7, verband: VIEL, besitz: 4095, waffe: 4, panzer: 8, krempel: 12 };
 const OBERGRENZE_V3 = { ...OBERGRENZE, auftragRest: REST_MAX, narben: 511, waffe: 72, panzer: 72, krempel: FLICKWERK,
-                     name: 1e6, geburt: VIEL, eisen: 1, trank: 2, tot: 1, schrott: VIEL, kerne: VIEL, rache: 15, infektion: INFEKTION_H * 100, glaube: 10000, farbe: 5 };
+                     name: 1e6, geburt: VIEL, eisen: 1, trank: 2, tot: 1, schrott: VIEL, kerne: VIEL, rache: 15, infektion: INFEKTION_H * 100, glaube: 10000, farbe: 5, rang: 5, wut: 5 };
 const LISTE = { koerper: [TEILE, 6], dinge: [60, VIEL], verdorben: [12, 5], flickwerk: [3, 12], traits: [-2, 18], z: [ZAEHLER.length, VIEL],   // Länge (minus = höchstens), Höchstwert
                 stunden: [STUNDEN.length, VIEL], gegner: [15, VIEL], erfolge: [4, 67108863], chronik: [-30 * EINTRAG, VIEL], ahnen: [-30 * GRAB, VIEL] };
-const felder = d => d.version === 1 ? FELDER_V1 : d.version === 2 ? FELDER_V2 : d.version === 3 ? FELDER_V3 : FELDER;
+const felder = d => d.version === 1 ? FELDER_V1 : d.version === 2 ? FELDER_V2 : d.version === 3 ? FELDER_V3 : d.version === 4 ? FELDER_V4 : FELDER;
 function pruefsumme(d) {   // FNV-1a, 32 Bit, über "feld=zahl;" in fester Reihenfolge, Listen mit Komma
   let h = 2166136261;
   for (const c of felder(d).map(f => f + "=" + d[f] + ";").join("")) {
@@ -847,7 +972,7 @@ function pruefsumme(d) {   // FNV-1a, 32 Bit, über "feld=zahl;" in fester Reihe
   return h;
 }
 const PROZENT = ["satt", "energie", "laune", "zustand", "krawall", "glaube"];
-const GLEICH = ["farbe", "fraktion", "nummer", "zeit", "xp", "futter", "auftragArt", "wunde", "narben", "verband", ...PLAETZE, ...EINFACH_V3];
+const GLEICH = ["rang", "wut", "farbe", "fraktion", "nummer", "zeit", "xp", "futter", "auftragArt", "wunde", "narben", "verband", ...PLAETZE, ...EINFACH_V3];
 const stuecke = (liste, n) => Array.from({ length: liste.length / n }, (_, i) => liste.slice(i * n, i * n + n));
 function verpacken(s) {
   const d = { format: FORMAT, version: FORMAT_VERSION };
@@ -877,6 +1002,7 @@ function umwandeln(d) {
     d = n;
   }
   if (d.version === 3) d = { ...d, version: 4, glaube: GLAUBE_START * 100, farbe: 0 };
+  if (d.version === 4) d = { ...d, version: 5, rang: stufe(d.xp, d.fraktion), wut: 0 };   // was da ist, gilt als erkämpft
   return d;
 }
 function auspacken(text) {
@@ -961,13 +1087,13 @@ function figur(g, s, n, ms, akt, auftrag, zeug = {}) {
 
   // Schrottplatz
   const weg = abenteuer ? t * 45 % 368 : 0;     // unterwegs zieht die Landschaft vorbei
-  for (const o of abenteuer ? [-weg, 368 - weg] : [0]) {
+  for (const o of zeug.ohneGrund ? [] : abenteuer ? [-weg, 368 - weg] : [0]) {
     g.fillTriangle(o, 248, o + 34, 196, o + 78, 248, F.schrott);
     if (abenteuer) g.fillTriangle(o + 130, 248, o + 176, 170, o + 232, 248, F.schrott);
     g.fillRect(o + 292, 214, 46, 34, F.schrott);
     g.fillTriangle(o + 318, 248, o + 352, 186, o + 368, 248, F.schrott);
   }
-  g.fillRect(0, 246, 368, 16, F.boden);
+  if (!zeug.ohneGrund) g.fillRect(0, 246, 368, 16, F.boden);
 
   const offen = { HUNGRIG: 0.34, RAUFLUSTIG: 0.3, STOLZ: 0.3, VERLETZT: 0.12, SCHLAEFT: 0.12 + 0.05 * Math.sin(t * 1.4) }[s] || 0.16;
   const kauen = akt === "MAMPFEN" ? Math.abs(Math.sin(t * 14)) * r * 0.14 : 0;
@@ -1255,6 +1381,27 @@ function grab(g, n, ms) {
   const kx = 184 + b * 0.45, hack = Math.floor(t * 1.5) % 4 === 0 ? 5 : 0;                          // Krähe
   g.fillTriangle(kx - 30, o - 4, kx + 8, o - 22, kx + 8, o, F.schwarz); g.fillCircle(kx + 4, o - 13, 12, F.stahl2); g.fillCircle(kx + 13, o - 26 + hack, 8, F.stahl2); g.fillTriangle(kx + 19, o - 29 + hack, kx + 19, o - 23 + hack, kx + 31, o - 24 + hack, F.senf); g.fillCircle(kx + 15, o - 28 + hack, 2, F.rot);
 }
+// Beide Kämpfer auf einem Bild. halb(x, spiegel, hoch, malen) verkleinert und spiegelt.
+function duellSzene(g, halb, ms, d) {
+  const t = ms / 1000, f = d.folge, stoss = f ? Math.max(0, 1 - d.uhr / 450) : 0;
+  g.fillRect(0, 232, 368, 30, F.boden);
+  for (let i = 0; i < 9; i++) g.fillCircle(20 + i * 41, 214 + (i % 3) * 5 - Math.abs(Math.sin(t * 5 + i * 2)) * 6, 13, F.schrott);      // die Meute grölt
+  const koerper = Array(8).fill(0); if (d.ab[0]) koerper[3] = 1; if (d.ab[1]) koerper[5] = 1; if (d.ab[2]) koerper[7] = 1;
+  const haut = f && f.aus > 0, kriegt = f && f.ein > 0, duckt = f && d.antwort === 1, bruellt = f && d.antwort === 2;
+  // Boss rechts, gespiegelt
+  halb(262 - (d.a === 0 ? 8 + Math.sin(t * 20) * 2 : 0) + (haut ? stoss * 16 : 0) - (kriegt ? stoss * 26 : 0), -1, d.tot ? 0.35 : 1, () =>
+    figur(g, d.tot || d.a === 2 ? "MUEDE" : d.schiss ? "VERLETZT" : d.a === 0 || kriegt ? "RAUFLUSTIG" : "ZUFRIEDEN", d.bossStufe, ms, kriegt ? "KLOPPEN" : null, false,
+      { koerper, waffe: d.ab[0] ? 0 : d.waffe, farbe: d.farbe, narben: 0, ohneGrund: true }));
+  halb(100 + (haut ? stoss * 26 : 0) - (kriegt ? stoss * 12 : 0), 1, d.platt ? 0.35 : duckt ? 0.68 : 1, () =>
+    figur(g, d.platt ? "MUEDE" : bruellt ? "RAUFLUSTIG" : d.ich[1].wunde > 1 ? "VERLETZT" : "ZUFRIEDEN", d.ich[0], ms + 700, haut ? "KLOPPEN" : null, false, d.ich[1]));
+  // Ansage als Zeichen, nicht nur als Text
+  if (d.a === 0) { g.fillTriangle(150, 20, 214, 20, 182, 78, F.rot); g.fillRect(177, 26, 10, 26, F.knochen); g.fillRect(177, 57, 10, 9, F.knochen); }
+  if (d.a === 1) { g.fillRoundRect(172, 92, 46, 118, 8, F.stahl); g.fillRoundRect(178, 98, 34, 106, 5, F.stahl2); for (const y of [104, 198]) for (const x of [182, 208]) g.fillCircle(x, y, 3, F.senf); }
+  if (d.a === 2) { const q = 20 + Math.sin(t * 9) * 3; g.fillCircle(262, 192, q + 6, F.senf); g.fillCircle(262, 192, q, F.schwarz); g.fillCircle(262, 192, q * 0.45, F.rot); }
+  if (haut || kriegt) for (const [x, an] of [[250, haut], [112, kriegt]]) if (an && stoss) for (let i = 0; i < 6; i++) {
+    const w = i * 1.05 + 0.4, l = 26 + stoss * 22; g.fillTriangle(x + Math.cos(w + 0.3) * 12, 140 + Math.sin(w + 0.3) * 12, x + Math.cos(w - 0.3) * 12, 140 + Math.sin(w - 0.3) * 12, x + Math.cos(w) * l, 140 + Math.sin(w) * l, F.senf); }
+  if (bruellt) for (let i = 0; i < 3; i++) { const x = 158 + i * 20, h = 14 + i * 12; g.fillRoundRect(x, 118 - h, 6, h * 2, 3, F.senf); }
+}
 // </FIGUR>
 
 // ---- Speicher: zwei Kopien, die neuere gültige zählt -----------------
@@ -1320,7 +1467,7 @@ function aufholen() { nachrechnen(st, jetzt(), jetzt() - st.zeit > 60); }   // l
 function sagen(text, dauer = 2500) { meldung = text; meldungBis = Date.now() + dauer; $("ansage").textContent = text; }
 function aufstiegPruefen(vorher) {
   const n = stufe(st.xp, st.fraktion);
-  if (n > vorher) { stolzBis = Date.now() + 6000; sagen(NAMEN.aufstieg + " " + NAMEN.stufen[n] + "!" + (st.eisen ? "" : " Tot erst bei " + wundenGrenze(st) + " schweren Wunden."), 6000); }
+  if (n > vorher && duellReif(st)) sagen(NAMEN.duell.bereit, 6000);      // den Rang gibt es erst im Duell
 }
 let bericht = null;                                // wartet, solange ein anderer Dialog offen ist
 const zufall = n => Math.floor(Math.random() * n), saatNeu = () => 1 + zufall(4294967294);
@@ -1332,7 +1479,7 @@ function erfolgeMelden(b, extra) {
   if (erfolgSchlange.length > 4) erfolgSchlange.splice(0, erfolgSchlange.length, erfolgSchlange.length + " neue Erfolge!");
 }
 function auftragPruefen(offline) {
-  if (bericht && !$("dlg").open) { const b = bericht; bericht = null; b(); }
+  if (bericht && !dialogOffen()) { const b = bericht; bericht = null; b(); }
   if (st.neuVerlust) {                             // entzündete Wunde ist schwer geworden
     const i = st.neuVerlust - 1; st.neuVerlust = 0; speichern();
     zeige(() => dialog(NAMEN.teilWeg[i] + "!", "Die Entzündung hat gewonnen. " + NAMEN.teile[i] + " ist weg. Ersatz gibt es in der Werkstatt.", [["Verdammt", null, true]]));
@@ -1356,7 +1503,8 @@ function auftragPruefen(offline) {
   sagen(NAMEN.beute + " +" + beute, 4000);
   aufstiegPruefen(vorher); erfolgeMelden(); speichern();
 }
-function zeige(f) { if ($("dlg").open) { const alt = bericht; bericht = alt ? () => { alt(); bericht = f; } : f; } else f(); }
+const dialogOffen = () => $("dlg").open || !!kampf;
+function zeige(f) { if (dialogOffen()) { const alt = bericht; bericht = alt ? () => { alt(); bericht = f; } : f; } else f(); }
 const FEHLER = () => ({ KEIN_FUTTER: NAMEN.keinFutter, SATT: NAMEN.istSatt, ZU_MUEDE: NAMEN.zuMuede, ZU_KAPUTT: NAMEN.zuKaputt, KEIN_BAND: NAMEN.keinBand,
   KEIN_SCHROTT: NAMEN.keinSchrott, KEIN_GLAUBE: NAMEN.keinGlaube, ZU_BANG: NAMEN.zuBang, SCHLAEFT_WEITER: NAMEN.weiterpennen });
 function machen(tat, art, spruch, extra) {
@@ -1430,6 +1578,7 @@ function berichten(b) {
   if (b.gehalten) z.push(NAMEN.teile[b.gehalten - 1] + ": Ersatzteil hat gehalten");
   z.push(b.wunde ? "Verwundet: " + NAMEN.wunden[b.wundeDanach] : b.schwer ? "" : "Keine neue Wunde");
   if (b.infiziert) z.push(NAMEN.infiziert + " Unbehandelt wird die Wunde nach 4 Stunden schwer.");
+  if (duellReif(st)) z.push("Genug XP: " + NAMEN.duell.knopf + " Gegen " + NAMEN.rivalen[st.rang][0]);
   if (b.ohr) z.push("Narbe für immer: " + NAMEN.narben[OHR]);
   if (b.trait) z.push("Neue Macke: " + NAMEN.traits[b.trait - 1].join(", "));
   if (b.tod) z.push("ER IST TOT.");
@@ -1439,6 +1588,116 @@ function berichten(b) {
   if (b.ding && !b.doppelt && !b.tod) tasten.unshift([dingName(b.ding) + " anlegen\n" + wirkung(b.ding), () => { if (st[PLAETZE[ding(st, b.ding).platz]] !== b.ding) machen(() => anlegen(st, b.ding)); }]);
   dialog("Zurück: " + NAMEN.abenteuer[b.art - 1], liste(z.filter(Boolean)), tasten);
 }
+
+// ---- Rangduell -------------------------------------------------------
+let kampf = null;                                  // läuft gerade ein Duell? Steht nie im Spielstand
+const FOLGE_MS = 950, VORLAUF_MS = 1400, TIPPSCHUTZ_MS = 150;
+const gemuetlich = () => lies("gemuetlich") === "1";
+$("kDuell").textContent = NAMEN.duell.knopf;
+$("kDuell").onclick = duellFragen;
+function duellFragen() {
+  aufholen();
+  if (!duellReif(st)) return;
+  const D = NAMEN.duell, [name, spruch] = NAMEN.rivalen[st.rang], e = duellPruefen(st), box = kasten();
+  absatz(box, "„" + spruch + "“");
+  absatz(box, "Wer " + NAMEN.stufen[st.rang + 1] + " werden will, muss an " + name + " vorbei. Schau, was er macht, und antworte schnell:");
+  box.append(liste([D.ansage[0] + " → " + D.antwort[1], D.ansage[1] + " → " + D.antwort[2], D.ansage[2] + " → " + D.antwort[0]]));
+  const fehlt = [];
+  if (st.koerper[0] === 1 || st.koerper[1] === 1) fehlt.push("Ohne Auge siehst du die Ansage später.");
+  if (st.koerper[3] === 1) fehlt.push("Ohne rechten Arm keine Waffe."); if (st.koerper[2] === 1) fehlt.push("Ohne linken Arm kein Panzer.");
+  if (st.koerper[4] === 1 || st.koerper[5] === 1) fehlt.push("Ohne Bein klappt " + D.antwort[1] + " nur halb.");
+  if (st.koerper[6] === 1) fehlt.push("Mit kaputtem Kiefer ist " + D.antwort[2] + " schwach."); if (st.koerper[7] === 1) fehlt.push("Mit offenem Schädel tut alles mehr weh.");
+  absatz(box, (st.rang > 1 ? "Achtung, der täuscht manchmal an.\n" : "") + fehlt.map(x => x + "\n").join("") + "Drei Treffer auf dasselbe Teil hauen es ab. Hier stirbt keiner. Pleite: -15 " + NAMEN.werte.zustand + ", -10 " + NAMEN.werte.laune + ", -5 " + NAMEN.werte.glaube
+    + ", dafür wird er schwächer." + (st.wut ? " Jetzt schon um " + st.wut * DUELL_WUT + " %." : ""));
+  dialog(D.knopf + " " + name, box, [
+    ["Kämpfen\n" + (e === "OK" ? "kostet " + DUELL_SAFT + " " + NAMEN.werte.energie : FEHLER()[e] || "Geht grad nicht"), () => kampfStarten(false), true, e !== "OK"],
+    ["Üben\nkostet nix, zählt nix", () => kampfStarten(true)],
+    ["Tempo: " + (gemuetlich() ? "gemütlich" : "normal") + "\nantippen zum Wechseln, gemütlich gibt dreimal so viel Zeit", () => { try { schreib("gemuetlich", gemuetlich() ? "0" : "1"); } catch {} duellFragen(); }],
+    ["Später"]]);
+}
+function kampfStarten(uebung) {
+  aufholen();
+  if (!duellReif(st) || beschaeftigt(st) || (!uebung && duellPruefen(st) !== "OK")) { anzeigen(); return; }
+  kampf = { k: duellStart(st, saatNeu()), uebung, tempo: gemuetlich() ? 3 : 1, phase: "VORLAUF", uhr: 0, zuletzt: Date.now(), ziel: 0, folge: null, antwort: -1, sicher: false };
+  $("ichName").textContent = kreaturName(st.name); $("bossName").textContent = NAMEN.rivalen[st.rang][0] + (uebung ? " (Übung)" : "");
+  $("kAufgeben").textContent = uebung ? "Übung beenden" : "Aufgeben";
+  kampfText(NAMEN.duell.los); kampfZeigen(); $("kampf").showModal();
+}
+function kampfText(text, klasse = "") { setze($("kAnsage"), text); $("kAnsage").className = "ansage laut " + klasse; }
+function kampfZeigen() {
+  const { k, ziel, phase } = kampf;
+  $("ichLp").style.width = k.lp / k.lpMax * 100 + "%"; $("bossLp").style.width = k.boss / k.bossMax * 100 + "%";
+  for (let i = 0; i < 3; i++) {
+    const b = $("ziel" + i), p = document.createElement("small"), ab = bossTeilAb(k, i);
+    b.textContent = NAMEN.duell.ziele[i]; p.textContent = ab ? "AB" : "●".repeat(k.treffer[i]) + "○".repeat(TREFFER_AB - k.treffer[i]); b.append(p);
+    b.disabled = ab; b.setAttribute("aria-pressed", !ab && ziel === i);
+    b.setAttribute("aria-label", NAMEN.duell.ziele[i] + (ab ? ", ab" : ", " + k.treffer[i] + " von " + TREFFER_AB + " Treffern"));
+    $("antwort" + i).textContent = phase === "PAUSE" ? i === 1 ? "Weiter" : "" : NAMEN.duell.antwort[i];
+    $("antwort" + i).disabled = phase === "PAUSE" && i !== 1;
+  }
+}
+const frist = () => duellZeit(kampf.k) * kampf.tempo;
+const finteBis = () => kampf.k.schein === kampf.k.ansage ? 0 : kampf.k.blind + frist() * 0.45;     // danach zeigt er sein wahres Gesicht
+const kampfEndeZeit = () => frist() + (finteBis() ? finteBis() : kampf.k.blind);                   // wer schlecht sieht, verliert Überblick, nicht Zeit
+const sichtbar = () => kampf.phase !== "ANSAGE" || kampf.uhr < kampf.k.blind ? -1 : kampf.uhr < finteBis() ? kampf.k.schein : kampf.k.ansage;
+function kampfPhase(phase) { kampf.phase = phase; kampf.uhr = 0; }
+function neueAnsage() { duellAnsage(kampf.k); kampf.folge = null; kampfPhase("ANSAGE"); kampfZeigen(); }
+function kampfPause() {                            // App im Hintergrund: Ansage verfällt ohne Strafe
+  if (!kampf || kampf.phase === "ENDE" || kampf.phase === "PAUSE") return;
+  if (kampf.k.ende) return;
+  kampfPhase("PAUSE"); kampfText("Pause"); $("kFrist").style.width = "0"; kampfZeigen();
+}
+function kampfTakt() {
+  const jetztMs = Date.now(); kampf.uhr += grenze(jetztMs - kampf.zuletzt, 0, 250); kampf.zuletzt = jetztMs;   // Ruckler zählen höchstens 0,25 s
+  if (kampf.phase === "VORLAUF" && kampf.uhr >= VORLAUF_MS) neueAnsage();
+  if (kampf.phase === "ANSAGE") {
+    const a = sichtbar();
+    kampfText(a < 0 ? NAMEN.duell.blind : NAMEN.duell.ansage[a], a < 0 ? "" : "jetzt");
+    $("kFrist").style.width = Math.max(0, 1 - kampf.uhr / kampfEndeZeit()) * 100 + "%";
+    if (kampf.uhr >= kampfEndeZeit()) kampfAntwort(-1);
+  } else if (kampf.phase === "FOLGE" && kampf.uhr >= FOLGE_MS + (kampf.folge.ab >= 0 ? 700 : 0)) {
+    if (kampf.k.ende) kampfSchluss(); else neueAnsage();
+  }
+}
+function kampfAntwort(i) {
+  if (!kampf) return;
+  if (kampf.phase === "PAUSE") { if (i === 1) { kampf.zuletzt = Date.now(); kampfPhase("VORLAUF"); kampfText(NAMEN.duell.los); kampfZeigen(); } return; }
+  if (kampf.phase !== "ANSAGE" || (i >= 0 && kampf.uhr < TIPPSCHUTZ_MS)) return;      // Doppeltipper zählen nicht
+  const f = duellAntwort(kampf.k, i, kampf.ziel);
+  kampf.folge = f; kampf.antwort = i;
+  if (f.ab >= 0) { const frei = [0, 1, 2].find(x => !bossTeilAb(kampf.k, x)); if (frei !== undefined) kampf.ziel = frei; }
+  kampfPhase("FOLGE"); $("kFrist").style.width = "0";
+  kampfText((f.ab >= 0 ? NAMEN.duell.zielAb[f.ab] : NAMEN.duell.folge[f.art]) + (f.aus ? " +" + f.aus : "") + (f.ein ? " -" + f.ein : ""), f.gut ? "gut" : "mies");
+  kampfZeigen();
+}
+function kampfSchluss() {
+  const { k, uebung } = kampf, name = NAMEN.rivalen[k.rang][0], sieg = k.ende === "SIEG";
+  kampf = null; $("kampf").close();
+  if (uebung) { dialog(sieg ? "Übung gewonnen" : "Übung verloren", k.ende === "ZU_LANG" ? "Zu lange rumgestanden. Hau drauf, wenn er offen steht." : "Zählt nicht, kostet nix.", [["Zum Duell", duellFragen, true], ["Schließen"]]); return; }
+  aufholen();
+  const e = duellEnde(st, k);
+  if (!e) { anzeigen(); return; }
+  if (sieg) { stolzBis = Date.now() + 8000; sagen(NAMEN.aufstieg + " " + NAMEN.stufen[st.rang] + "!", 6000); } else sagen(NAMEN.pleite, 4000);
+  erfolgeMelden(); speichern(); anzeigen();
+  dialog(sieg ? NAMEN.aufstieg : NAMEN.pleite, liste(sieg
+    ? [name + " liegt im Dreck", "Neue Stufe: " + NAMEN.stufen[st.rang], st.eisen ? "" : "Tot erst bei " + wundenGrenze(st) + " schweren Wunden", "+" + e.schrott + " " + NAMEN.schrott + ", +15 " + NAMEN.werte.glaube, duellReif(st) ? "Der Nächste wartet schon: " + NAMEN.rivalen[st.rang][0] : ""].filter(Boolean)
+    : [k.ende === "ZU_LANG" ? "Zu lange rumgestanden. Die Meute pfeift." : name + " steht noch", "Keine Wunde, XP bleiben", "Beim nächsten Mal ist er um " + st.wut * DUELL_WUT + " % schwächer"]),
+    sieg ? [["ICH BIN DA BOSS", null, true]] : [["Nochmal", duellFragen, true], ["Erst ma Pause"]]);
+}
+function kampfAufgeben() {
+  if (!kampf || kampf.k.ende) return;
+  if (!kampf.uebung && !kampf.sicher) { kampf.sicher = true; $("kAufgeben").textContent = "Sicher? Zählt als Pleite"; return; }
+  if (kampf.uebung) { kampf = null; $("kampf").close(); duellFragen(); return; }
+  kampf.k.ende = "PLEITE"; kampfSchluss();
+}
+$("kAufgeben").onclick = kampfAufgeben;
+$("kampf").oncancel = e => { e.preventDefault(); kampfAufgeben(); };
+$("kampf").onclose = () => { if (kampf) { kampf = null; anzeigen(); } };              // vom Browser zugemacht: zählt nicht
+for (let i = 0; i < 3; i++) {
+  $("antwort" + i).onclick = () => kampfAntwort(i);
+  $("ziel" + i).onclick = () => { if (kampf && !bossTeilAb(kampf.k, i)) { kampf.ziel = i; kampfZeigen(); } };
+}
+$("kampf").onkeydown = e => { const i = ["1", "2", "3"].indexOf(e.key); if (i >= 0 && !e.repeat) kampfAntwort(i); };
 
 // ---- Zeug, Werkstatt, Schrein, Gräber, Erfolge ----------------------
 const kasten = () => document.createElement("div");
@@ -1555,21 +1814,23 @@ for (const [k, name] of Object.entries(NAMEN.werte)) {
 const setze = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 function laune() { const s = stimmung(st); return Date.now() < stolzBis && s !== "SCHLAEFT" ? "STOLZ" : s; }
 function anzeigen() {
-  const n = stufe(st.xp, st.fraktion), s = laune(), xp = STUFEN_XP[st.fraktion];
+  const n = st.rang, s = laune(), xp = STUFEN_XP[st.fraktion], reif = duellReif(st);
   setze($("rang"), NAMEN.stufen[n]); setze($("wer"), kreaturName(st.name) + (st.eisen ? " (Eisen)" : ""));
-  const fort = n < 5 ? (st.xp - xp[n]) / (xp[n + 1] - xp[n]) * 100 : 100;
+  const fort = wachstum() * 100 || (n < 5 ? 0 : 100);
+  $("kDuell").hidden = !reif; $("kDuell").disabled = !!beschaeftigt(st);
   $("xp").firstElementChild.style.width = fort + "%"; $("xp").setAttribute("aria-valuenow", Math.floor(fort));
   for (const k in messer) {
     messer[k].i.style.width = st[k] + "%"; setze(messer[k].c, String(Math.floor(st[k])));
     messer[k].b.classList.toggle("knapp", k !== "krawall" && k !== "glaube" && st[k] < 25);
   }
   setze($("futter"), String(st.futter)); setze($("schrott"), st.schrott + (st.kerne ? " + " + st.kerne + " " + NAMEN.kern : ""));
-  setze($("xpZahl"), n < 5 ? st.xp + " / " + xp[n + 1] : String(st.xp));
+  setze($("xpZahl"), n < 5 ? st.xp + " / " + xp[n + 1] + (reif ? ", Duell!" : "") : String(st.xp));
   let text;
   if (Date.now() >= meldungBis && erfolgSchlange.length) sagen("Erfolg: " + erfolgSchlange.shift(), 3000);
   const runde = Math.floor(Date.now() / 8000), wahnsinnig = wahnsinn(st);
   if (Date.now() < meldungBis) text = meldung;
   else if (st.tot) text = NAMEN.tot;
+  else if (reif && !st.auftragEnde && !st.schlaeft && runde % 3 === 0) text = NAMEN.duell.bereit;
   else if (st.auftragEnde) {
     const rest = Math.max(0, st.auftragEnde - jetzt());
     const h = Math.floor(rest / 3600), m = Math.floor(rest / 60) % 60, zz = x => String(x).padStart(2, "0");
@@ -1597,8 +1858,8 @@ function anzeigen() {
   $("bild").setAttribute("aria-label", st.tot ? "Grab von " + kreaturName(st.name) : NAMEN.stufen[n] + ", Stimmung: " + { ZUFRIEDEN: "zufrieden", HUNGRIG: "hungrig", RAUFLUSTIG: "rauflustig",
     GELANGWEILT: "gelangweilt", MUEDE: "müde", VERLETZT: "verletzt", STOLZ: "stolz", SCHLAEFT: "schläft" }[s] + st.koerper.map((k, i) => k === 1 ? ", " + NAMEN.teile[i] + " fehlt" : "").join(""));
 }
-const ctx = $("bild").getContext("2d");
-const g = {
+const ctx = $("bild").getContext("2d"), ctx2 = $("kampfBild").getContext("2d");
+const maler = ctx => ({
   fillRect(x, y, w, h, f) { ctx.fillStyle = f; ctx.fillRect(x, y, w, h); },
   fillCircle(x, y, r, f) { ctx.fillStyle = f; ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, 7); ctx.fill(); },
   fillTriangle(a, b, c, d, e, h, f) { ctx.fillStyle = f; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.lineTo(e, h); ctx.fill(); },
@@ -1607,27 +1868,38 @@ const g = {
     ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.fill();
   },
-};
+  bild(name, x, y, groesse) {
+    const b = bilder[name]; if (!b) return false;
+    ctx.drawImage(b, x - groesse / 2, y - groesse / 2, groesse, groesse); return true;
+  },
+});
 const bilder = {};                                 // eigene Grafiken, siehe GRAFIK
 for (const [name, datei] of Object.entries(GRAFIK)) {
   const b = new Image(); b.onload = () => { bilder[name] = b; }; b.src = "grafik/" + datei;
 }
-g.bild = (name, x, y, groesse) => {
-  const b = bilder[name]; if (!b) return false;
-  ctx.drawImage(b, x - groesse / 2, y - groesse / 2, groesse, groesse); return true;
-};
+const g = maler(ctx), g2 = maler(ctx2);
 const aussehen = () => { const art = p => { const d = ding(st, st[p]); return d ? d.art : 0; };
   return { waffe: art("waffe"), panzer: art("panzer"), krempel: art("krempel"), narben: st.narben, wunde: st.wunde, koerper: st.koerper, infektion: st.infektion, farbe: st.farbe, fort: wachstum() }; };
-const wachstum = () => { const n = stufe(st.xp, st.fraktion), x = STUFEN_XP[st.fraktion]; return n < 5 ? (st.xp - x[n]) / (x[n + 1] - x[n]) : 0; };
+const wachstum = () => { const n = st.rang, x = STUFEN_XP[st.fraktion]; return n < 5 ? grenze((st.xp - x[n]) / (x[n + 1] - x[n]), 0, 1) : 0; };
+const BOSS_FARBE = [4, 2, 1, 5, 4];                // damit man die zwei auseinanderhält
+function kampfMalen(ms) {
+  const { k, phase, folge, antwort, uhr } = kampf, a = sichtbar();
+  ctx2.setTransform(2, 0, 0, 2, 0, 0); ctx2.clearRect(0, 0, 368, 262);
+  const m = k.rang > 2 ? 0.62 : 0.7;               // die Großen brauchen Platz
+  const halb = (x, spiegel, hoch, malen) => { ctx2.setTransform(2 * m * spiegel, 0, 0, 2 * m * hoch, 2 * (x - 184 * m * spiegel), 2 * (232 - 248 * m * hoch)); malen(); ctx2.setTransform(2, 0, 0, 2, 0, 0); };
+  duellSzene(g2, halb, ms, { ich: [st.rang, { ...aussehen(), ohneGrund: true }], bossStufe: Math.min(5, k.rang + 1), farbe: BOSS_FARBE[k.rang], waffe: Math.min(4, k.rang + 1),
+    ab: [0, 1, 2].map(i => bossTeilAb(k, i)), a, folge: phase === "FOLGE" ? folge : null, antwort, uhr, schiss: k.schiss > 1, tot: k.ende === "SIEG", platt: k.ende === "PLEITE" });
+}
 let letztesBild = 0;
 function bild(ms) {
   requestAnimationFrame(bild);
   if (ms - letztesBild < 40) return;
   letztesBild = ms;
+  if (kampf) { kampfTakt(); if (kampf) kampfMalen(ruhig.matches ? 1000 : ms); return; }
   if (Date.now() > aktBis) akt = null;
   ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, 368, 262);
-  if (st.tot) { grab(g, stufe(st.xp, st.fraktion), ruhig.matches ? 1000 : ms); return; }
-  figur(g, laune(), stufe(st.xp, st.fraktion), ruhig.matches ? 1000 : ms, akt, st.auftragArt ? "ABENTEUER" : !!st.auftragEnde, aussehen());
+  if (st.tot) { grab(g, st.rang, ruhig.matches ? 1000 : ms); return; }
+  figur(g, laune(), st.rang, ruhig.matches ? 1000 : ms, akt, st.auftragArt ? "ABENTEUER" : !!st.auftragEnde, aussehen());
 }
 
 // ---- Dialoge --------------------------------------------------------
@@ -1649,7 +1921,7 @@ function vergleich(alt, neu) {
   const zeile = (a, b, c, kopf) => { const r = t.insertRow(); for (const x of [a, b, c]) { const z = document.createElement(kopf ? "th" : "td"); z.textContent = x; r.append(z); } };
   const datum = s => new Date(s.zeit * 1000).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" });
   zeile("", "Jetzt", "Datei", true);
-  zeile("Stufe", NAMEN.stufen[stufe(alt.xp, alt.fraktion)], NAMEN.stufen[stufe(neu.xp, neu.fraktion)]);
+  zeile("Stufe", NAMEN.stufen[alt.rang], NAMEN.stufen[neu.rang]);
   zeile("XP", alt.xp, neu.xp); zeile(NAMEN.futter, alt.futter, neu.futter);
   zeile("Name", kreaturName(alt.name), kreaturName(neu.name)); zeile(NAMEN.schrott, alt.schrott, neu.schrott);
   zeile("Zeug", artenZahl(alt) + " von 12", artenZahl(neu) + " von 12"); zeile("Schwere Wunden", alt.tot ? "tot" : verluste(alt), neu.tot ? "tot" : verluste(neu)); zeile("Ahnen", alt.ahnen.length, neu.ahnen.length); zeile("Stand", datum(alt), datum(neu));
@@ -1711,6 +1983,8 @@ $("kHilfe").onclick = () => {
     "Eine gammelnde Wunde aus der Rostgrube wird nach 4 Stunden schwer. Flicken oder Pennen bis zur Heilung rettet ihn. Bist du weg, bleibt immer noch eine halbe Stunde. Daran stirbt er nie.",
     "Glaube wächst durch Siege und schwindet langsam. Ab 50 gibt er Sieg +4 %, ab 80 +8 %. In der Werkstatt baut er Körperteile für ein Viertel des Schrotts.",
     "Bemalung wirkt nur, solange er dran glaubt, also ab 30 Glaube.",
+    `Aufstieg: Sind genug XP da, wartet der alte Boss. Erst ein gewonnenes Rangduell bringt die Stufe. Er holt aus: ${NAMEN.duell.antwort[1]}. Er steckt hinterm Blech: ${NAMEN.duell.antwort[2]}. Er steht offen da: ${NAMEN.duell.antwort[0]}.`,
+    "Im Duell stirbt er nicht und bekommt keine Wunden. Eine Pleite kostet Blech, Bock und Glaube, dafür ist der Boss beim nächsten Mal schwächer. Geht die App mittendrin zu, zählt das Duell nicht.",
     "Mit jeder Stufe bekommt er einen neuen Körper, dazwischen wächst er mit den XP.",
     "Macken wirst du im Schrein los. Verdorbenes Zeug ist stark, bringt aber schlechte Macken.",
     "Abenteuer laufen weiter, wenn die App zu ist. Er kann dabei auch sterben. Eine Benachrichtigung gibt es nicht.",
@@ -1724,7 +1998,7 @@ $("kMehr").onclick = () => {
   const tasten = [];
   let alt = null; try { alt = auspacken(lies("sicherung") || ""); } catch {}
   if (alt) tasten.push(["Vorherigen Spielstand zurückholen", () => dialog("Zurückholen?", vergleich(st, alt), [["Zurückholen", () => uebernehmen(alt, "Der vorherige Spielstand ist wieder da."), true], ["Abbrechen"]])]);
-  if (testmodus) tasten.push(["Test: nächste Stufe", () => {
+  if (testmodus) tasten.push(["Test: XP für das nächste Rangduell", () => {
     const n = stufe(st.xp, st.fraktion); if (n < 5) { st.xp = STUFEN_XP[st.fraktion][n + 1]; aufstiegPruefen(n); speichern(); anzeigen(); } }],
     ["Test: schwere Wunde", () => { const f = treffbar(st); if (f.length && verluste(st) + 1 < wundenGrenze(st)) { teilWeg(st, f[zufall(f.length)]); speichern(); anzeigen(); } }],
     ["Test: +200 " + NAMEN.schrott + ", voller Glaube", () => { st.schrott += 200; st.glaube = 100; speichern(); anzeigen(); }]);
@@ -1737,7 +2011,7 @@ $("kMehr").onclick = () => {
 addEventListener("hashchange", () => location.reload());
 
 // ---- Ablauf ---------------------------------------------------------
-function zurueck() { uhrPruefen(); nachrechnen(st, jetzt(), true); auftragPruefen(true); erfolgeMelden(); anzeigen(); if (st.tot && !$("dlg").open) grabZeigen(0, true); }
+function zurueck() { uhrPruefen(); nachrechnen(st, jetzt(), true); auftragPruefen(true); erfolgeMelden(); anzeigen(); if (st.tot && !dialogOffen()) grabZeigen(0, true); }
 function takt() {
   if (document.hidden) return;                    // Hintergrund zählt als Abwesenheit
   aufholen();
@@ -1746,7 +2020,7 @@ function takt() {
   anzeigen();
 }
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) { aufholen(); speichern(); }
+  if (document.hidden) { kampfPause(); aufholen(); speichern(); }
   else { const s = laden(); if (s && s.nummer > st.nummer) st = s; zurueck(); speichern(); }
 });
 addEventListener("pagehide", () => { if (!document.hidden) speichern(); });
