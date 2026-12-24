@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17120f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Krawall">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Krawallgotchi</title>
+
+<script>
+// =====================================================================
+//  NAMEN UND TEXTE - alles Umbenennbare steht NUR in diesem Block.
+//  Ändere nur den Text zwischen den Anführungszeichen "...".
+//
+//  Farbcode (mit Strg+F nach dem Symbol oder dem Wort suchen):
+//    🟥 FRAKTION   🟧 STUFE   🟨 WERT   🟩 KNOPF/AUFTRAG
+//    🟦 GEGENSTAND 🟪 SPRUCH  ⬜ SPIELTITEL
+//
+//  Länge wie auf dem Gerät: Stufen und Sprüche höchstens 28 Zeichen,
+//  Knöpfe höchstens 13, Werte höchstens 10.
+//  Dieselben Texte stehen in der Firmware in namen.h.
+// =====================================================================
+const NAMEN = {
+  titel: "KRAWALLGOTCHI",                       // ⬜ SPIELTITEL
+  fraktion: "Rosthaua",                         // 🟥 FRAKTION
+
+  stufen: [                                     // 🟧 STUFE
+    "Rotzling",                                 // 🟧 1
+    "Klaufinga",                                // 🟧 2
+    "Kloppa",                                   // 🟧 3
+    "Fetta Kloppa",                             // 🟧 4
+    "Krawallboss",                              // 🟧 5
+    "Da Ganz Große",                            // 🟧 6
+  ],
+
+  werte: {                                      // 🟨 WERT
+    satt:    "Wampe",                           // 🟨 Sättigung
+    energie: "Saft",                            // 🟨 Energie
+    laune:   "Bock",                            // 🟨 Laune
+    zustand: "Blech",                           // 🟨 Zustand
+    krawall: "Radau",                           // 🟨 Krawall
+  },
+
+  knopf: {                                      // 🟩 KNOPF/AUFTRAG
+    fuettern:  "Mampfen",                       // 🟩
+    raufen:    "Kloppen",                       // 🟩
+    schlafen:  "Pennen",                        // 🟩
+    wecken:    "Hoch da!",                      // 🟩
+    raus:      "Raus da!",                      // 🟩 öffnet die Auswahl
+    sammeln:   "Klauen",                        // 🟩
+    zurueck:   "Zurückpfeifn",                  // 🟩 Abenteuer abbrechen
+    flicken:   "Flicken",                       // 🟩 Wunde versorgen
+    unterwegs: "Klaut grad:",                   // 🟩
+  },
+
+  abenteuer: [                                  // 🟩 KNOPF/AUFTRAG
+    "Müllberg umgrabn",                         // 🟩 30 Minuten
+    "Rostgrube plündan",                        // 🟩 2 Stunden
+    "Da große Krach",                           // 🟩 8 Stunden
+  ],
+
+  futter: "Gammel",                             // 🟦 GEGENSTAND
+  verband: "Klebeband",                         // 🟦 heilt Wunden
+  plaetze: ["Haudrauf", "Davorhalta", "Krempel"], // 🟦 Waffe, Panzer, Krempel
+  dinge: [                                      // 🟦 je 4 pro Platz, von mies nach gut
+    "Krummes Rohr",                             // 🟦 Waffe 1
+    "Nagelkeule",                               // 🟦 Waffe 2
+    "Sägeding",                                 // 🟦 Waffe 3
+    "Riesnhamma",                               // 🟦 Waffe 4
+    "Pottdeckl",                                // 🟦 Panzer 1
+    "Gullideckl",                               // 🟦 Panzer 2
+    "Nietnplatte",                              // 🟦 Panzer 3
+    "Ofntür",                                   // 🟦 Panzer 4
+    "Glücksknochn",                             // 🟦 Krempel 1
+    "Fette Tasche",                             // 🟦 Krempel 2
+    "Krachtröte",                               // 🟦 Krempel 3
+    "Flickzeug",                                // 🟦 Krempel 4
+  ],
+
+  wunden: ["Heile", "Kratza", "Loch im Blech", "Halb Matsch"], // 🟨 WERT, Wunden 0 bis 3
+  narben: ["Auge futsch", "Ohr ab", "Hakenhand"],              // 🟨 bleiben für immer
+
+  sprueche: {                                   // 🟪 SPRUCH
+    ZUFRIEDEN:   ["Jo. Passt. Haun wa wen?",    // 🟪 zufrieden
+                  "Alles platt. Gut so.",       // 🟪
+                  "Ich groß. Du klein."],       // 🟪
+    HUNGRIG:     ["WAMPE LEER! GIB GAMMEL!",    // 🟪 hungrig
+                  "Ich ess gleich DICH!",       // 🟪
+                  "Mampfen! JETZT! SOFORT!"],   // 🟪
+    RAUFLUSTIG:  ["WER WILL AUFS MAUL?!",       // 🟪 rauflustig
+                  "MEHR KRACH! MEHR KLOPPE!",   // 🟪
+                  "Kopf juckt. Muss kloppen."], // 🟪
+    GELANGWEILT: ["Öde. Nix geht kaputt.",      // 🟪 gelangweilt
+                  "Boah. Mach ma Krach.",       // 🟪
+                  "Steh rum. Is doof."],        // 🟪
+    MUEDE:       ["Saft alle. Augen schwer.",   // 🟪 müde
+                  "Nur kurz... umfalln...",     // 🟪
+                  "Kloppen... späta..."],       // 🟪
+    VERLETZT:    ["Arm ab. Egal. Hab zwei.",    // 🟪 verletzt
+                  "Aua is was für Kleine!",     // 🟪
+                  "Blech lose. Hau's fest!"],   // 🟪
+    STOLZ:       ["ICH BIN DA GRÖSSTE!",        // 🟪 stolz
+                  "GUCK! SO GEHT KLOPPEN!",     // 🟪
+                  "Alle andan: ZU KLEIN!"],     // 🟪
+    SCHLAEFT:    ["Chrrr... kloppen... chrrr",  // 🟪 schläft
+                  "Zzz... meins... zzz",        // 🟪
+                  "Chrrr... zu leise hier..."], // 🟪
+  },
+  keinFutter: "Nix Gammel! Geh klauen!",        // 🟪 SPRUCH
+  istSatt:    "Wampe voll! Geht nix rein!",     // 🟪
+  zuMuede:    "Kein Saft! Erst pennen!",        // 🟪
+  aufstieg:   "ICH WERD GRÖSSA!!!",             // 🟪
+  beute:      "Geklaut! Alles meins!",          // 🟪
+  zuKaputt:   "Zu matschig! Erst flicken!",     // 🟪
+  keinBand:   "Kein Klebeband! Geh klauen!",    // 🟪
+  geflickt:   "Hält! Glaub ich.",               // 🟪
+  zurueckgepfiffen: "Och nö! War grad gut!",    // 🟪
+  sieg:       "ALLE PLATT! ICH GEWINN!",        // 🟪
+  pleite:     "Die warn mehr. Und fies.",       // 🟪
+  unterwegs: [                                  // 🟪 während des Abenteuers
+    "Haut grad 'n Zaun um.",                    // 🟪
+    "Schreit 'n Felsn an.",                     // 🟪
+    "Hat sich verlaufn. Egal.",                 // 🟪
+    "Kloppt sich mit 'nem Rohr.",               // 🟪
+    "Frisst was Komisches.",                    // 🟪
+    "Schleicht. Laut.",                         // 🟪
+    "Zählt Beute. Bis drei.",                   // 🟪
+  ],
+};
+
+// =====================================================================
+//  🎨 GRAFIK - eigene Bilder statt der eingebauten Zeichnung.
+//  Bild in den Ordner "grafik" legen und hier den Dateinamen eintragen,
+//  z. B.  "waffe-4": "hammer.png",
+//  Was hier fehlt oder nicht lädt, wird weiter gezeichnet.
+//  Maße und alle Ebenen-Namen: GRAFIK.md
+// =====================================================================
+const GRAFIK = {
+  // "koerper-1": "rotzling.png",
+  // "waffe-4": "hammer.png",
+};
+</script>
+
+<style>
+  :root {
+    --russ: #17120f; --platte: #2a211c; --kante: #4b392e; --rost: #b04a1d;
+    --senf: #f0b429; --knochen: #efe3cb; --matt: #b7a48c; --rot: #e5442a;
+    --laut: "DIN Condensed", "Avenir Next Condensed", Impact, "Arial Narrow", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--russ); -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100dvh; color: var(--knochen);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+             max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    display: grid; justify-content: center; align-content: start; gap: 14px;
+    grid-template-columns: minmax(0, 420px);
+  }
+  h1, h2, .laut { font-family: var(--laut); font-weight: 700; letter-spacing: .03em; margin: 0; }
+  .kopf { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .kopf h1 { font-size: 26px; line-height: 1; color: var(--senf); }
+  .kopf span { color: var(--matt); font-size: 14px; }
+
+  .schirm {
+    background: #000; border: 6px solid var(--kante); border-radius: 14px; padding: 10px;
+    display: grid; gap: 8px;
+  }
+  .schirm.wackel { animation: wackel .32s linear; }
+  @keyframes wackel { 20% { transform: translate(-5px, 2px); } 45% { transform: translate(5px, -3px); } 70% { transform: translate(-3px, 1px); } }
+  .rang { text-align: center; font-size: 24px; line-height: 1; color: var(--senf); }
+  .xp { height: 10px; border: 1px solid var(--kante); }
+  .xp i, .messer i { display: block; height: 100%; width: 0; background: var(--senf); }
+  canvas { display: block; width: 100%; aspect-ratio: 368 / 262; }
+  .spruch { min-height: 30px; text-align: center; font-size: 22px; line-height: 30px; overflow-wrap: anywhere; }
+  .tasten { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  button, .datei {
+    font: inherit; color: var(--knochen); background: var(--platte); border: 2px solid var(--kante);
+    border-radius: 4px; min-height: 46px; padding: 8px 12px; cursor: pointer; touch-action: manipulation;
+  }
+  .tasten button { font-family: var(--laut); font-size: 22px; line-height: 1; background: #1b0f09; border-color: var(--rost); }
+  @media (hover: hover) { button:hover:not(:disabled) { border-color: var(--senf); } }
+  button:active:not(:disabled) { transform: translateY(2px); background: var(--rost); }
+  button:disabled { color: #8a7a69; border-color: #3a2e26; cursor: default; }
+  button:focus-visible { outline: 3px solid var(--senf); outline-offset: 2px; }
+  button.haupt { background: var(--senf); border-color: var(--senf); color: #1b0f09; font-weight: 700; }
+  button.haupt:active { color: #1b0f09; }
+
+  .seite { display: grid; gap: 14px; align-content: start; }
+  .platte { background: var(--platte); border-left: 6px solid var(--rost); padding: 12px 14px; }
+  .platte h2 { font-size: 20px; line-height: 1.1; margin-bottom: 8px; }
+  .wert { display: grid; grid-template-columns: 62px 1fr 34px; gap: 10px; align-items: center; min-height: 28px; }
+  .messer { height: 14px; background: #120d0a; border: 1px solid var(--kante); }
+  .messer.knapp i { background: var(--rot); }
+  .wert b, .vorrat b { text-align: right; font-variant-numeric: tabular-nums; }
+  .vorrat { display: flex; justify-content: space-between; border-top: 1px solid var(--kante); margin-top: 8px; padding-top: 8px; }
+  .reihe { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .klein { font-size: 14px; color: var(--matt); margin: 8px 0 0; }
+  .hinweis { background: var(--senf); color: #1b0f09; padding: 10px 14px; }
+  .hinweis.schlimm { background: var(--rot); color: #160300; font-weight: 600; }
+  [hidden] { display: none !important; }
+
+  dialog {
+    width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow: auto;
+    color: var(--knochen); background: var(--platte); border: 3px solid var(--rost); border-radius: 6px; padding: 18px;
+  }
+  dialog::backdrop { background: rgba(0, 0, 0, .75); }
+  dialog h2 { font-size: 24px; color: var(--senf); margin-bottom: 8px; }
+  dialog p { margin: 0 0 12px; white-space: pre-line; }
+  dialog li { margin-bottom: 6px; }
+  dialog ul { padding-left: 20px; margin: 0 0 14px; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--kante); vertical-align: top; }
+  .stapel { display: grid; gap: 8px; }
+  .stapel button small, .ding small { display: block; font-size: 14px; font-weight: 400; color: var(--matt); }
+  .stapel button.haupt small { color: #1b0f09; }
+  .platz { font-size: 18px; margin: 14px 0 6px; }
+  .ding { display: block; width: 100%; text-align: left; margin-bottom: 6px; }
+  .ding[aria-pressed="true"] { border-color: var(--senf); background: #1b0f09; }
+  .bericht { list-style: none; padding: 0; font-size: 18px; }
+  .bericht li { border-bottom: 1px solid var(--kante); padding: 4px 0; }
+
+  @media (min-width: 800px) {
+    body { grid-template-columns: 420px 320px; column-gap: 28px; align-content: center; }
+    .kopf, .hinweise { grid-column: 1 / -1; }
+  }
+  .hinweise { display: grid; gap: 8px; }
+  .hinweise:empty { display: none; }
+  @media (prefers-reduced-motion: reduce) { .schirm.wackel { animation: none; } }
+</style>
+</head>
+<body>
+<header class="kopf"><h1 id="titel"></h1><span id="fraktion"></span></header>
+
+<div class="hinweise">
+  <div class="hinweis schlimm" id="hinweisSpeicher" role="alert" hidden></div>
+  <div class="hinweis" id="hinweisTest" hidden>Testmodus: Zeit läuft 60-mal schneller. Dein echter Spielstand bleibt unberührt.</div>
+  <div class="hinweis" id="hinweisExport" hidden>Letzte Sicherung ist über 7 Tage her oder fehlt. Bitte einmal exportieren.</div>
+</div>
+
+<main class="schirm" id="schirm">
+  <div class="rang laut" id="rang"></div>
+  <div class="xp" id="xp" role="progressbar" aria-label="Erfahrung bis zur nächsten Stufe" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  <canvas id="bild" width="736" height="524" role="img" aria-label="Deine Kreatur"></canvas>
+  <div class="spruch laut" id="spruch"></div>
+  <div class="tasten">
+    <button id="kFuettern"></button><button id="kRaufen"></button>
+    <button id="kSchlafen"></button><button id="kSammeln"></button>
+  </div>
+</main>
+<div id="ansage" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+
+<aside class="seite">
+  <section class="platte" aria-label="Werte">
+    <h2>Wie geht's ihm?</h2>
+    <div id="werte"></div>
+    <div class="vorrat"><span>Wunden</span><b id="wunde"></b></div>
+    <div class="vorrat" id="narbenZeile" hidden><span>Narben</span><b id="narben"></b></div>
+    <div class="vorrat"><span id="verbandName"></span><b id="verband"></b></div>
+    <div class="vorrat"><span id="futterName"></span><b id="futter"></b></div>
+    <div class="vorrat"><span>XP</span><b id="xpZahl"></b></div>
+    <div class="reihe" style="margin-top:10px"><button id="kFlicken"></button><button id="kZeug">Zeug</button></div>
+  </section>
+  <section class="platte" aria-label="Spielstand">
+    <h2>Spielstand</h2>
+    <div class="reihe">
+      <button id="kExport">Exportieren</button>
+      <button id="kImport">Importieren</button>
+    </div>
+    <input type="file" id="datei" accept=".json,application/json" hidden>
+    <p class="klein" id="status"></p>
+    <div class="reihe" style="margin-top:8px">
+      <button id="kHilfe">Hilfe</button>
+      <button id="kMehr">Mehr</button>
+    </div>
+  </section>
+</aside>
+
+<dialog id="dlg" aria-labelledby="dlgTitel"><h2 id="dlgTitel"></h2><div id="dlgInhalt"></div><div class="stapel" id="dlgTasten"></div></dialog>
+
+<script>
+"use strict";
+const APP_VERSION = "0.2.0";
+
+// <REGELN> ------------------------------------------------------------
+// Grundregeln wie spiel.h in der Firmware. Abenteuer, Wunden und Zeug gibt es
+// bisher nur hier, die Firmware folgt nach dem Ausprobieren.
+const HUNGER_PRO_H = 4, ENERGIE_PRO_H = 3, SCHLAF_PRO_H = 12, LAUNE_PRO_H = 3, KRAWALL_PRO_H = 3;
+const ABWESEND_MAX_H = 12, ABWESEND_MINDEST = 10, SAMMELN_SEKUNDEN = 300;
+const STUFEN_XP = [
+  [0, 240,  960, 2400,  5400, 10800],
+  [0, 600, 2400, 6000, 12000, 21600],
+  [0, 360, 1440, 3600,  8400, 16800],
+];
+let ZEITRAFFER = 1;
+// Abenteuer 1 bis 3. saft = nötig, kosten = verbraucht. Prozent: sieg, gefahr (Wunde),
+// fund (Gegenstand bei Sieg), verband, narbe (bei Wunde). von/bis = Güte der Gegenstände.
+const ABENTEUER = [null,
+  { min:  30, saft: 20, kosten: 10, xp: 10, sieg: 70, gefahr: 20, fund: 30, verband: 40, narbe:  4, gammel:  4, von: 1, bis: 2 },
+  { min: 120, saft: 30, kosten: 18, xp: 25, sieg: 62, gefahr: 40, fund: 55, verband: 60, narbe: 10, gammel:  8, von: 1, bis: 3 },
+  { min: 480, saft: 45, kosten: 30, xp: 60, sieg: 55, gefahr: 60, fund: 90, verband: 80, narbe: 20, gammel: 15, von: 2, bis: 4 },
+];
+const HEILEN_H = 4;                       // Stunden Schlaf je Wunde
+const STAERKE = [0, 5, 10, 15, 20];       // Waffe: + Sieg, Panzer: - Gefahr
+const KNOCHEN = 9, TASCHE = 10, TROETE = 11, FLICKZEUG = 12;   // Krempel mit Wirkung
+const PLAETZE = ["waffe", "panzer", "krempel"];
+
+const grenze = (v, a, b) => v < a ? a : (v > b ? b : v);
+function neuesSpiel(jetzt) {
+  return { fraktion: 0, nummer: 0, zeit: jetzt, auftragEnde: 0, xp: 0, futter: 5,
+           satt: 60, energie: 80, laune: 70, zustand: 100, krawall: 20, schlaeft: 0,
+           auftragArt: 0, wunde: 0, heilung: 0, narben: 0, verband: 2, besitz: 0, waffe: 0, panzer: 0, krempel: 0 };
+}
+function sinken(v, um, boden) {
+  const n = v - um;
+  return n >= boden ? n : Math.min(v, boden);   // nie durch die Untergrenze anheben
+}
+function vergehen(s, h, boden) {
+  s.satt = sinken(s.satt, HUNGER_PRO_H * h, boden);
+  s.laune = sinken(s.laune, LAUNE_PRO_H * h, boden);
+  s.krawall = grenze(s.krawall + KRAWALL_PRO_H * h, 0, 100);
+  if (s.schlaeft) {
+    if (s.wunde) {
+      s.heilung += h * (s.krempel === FLICKZEUG ? 2 : 1);
+      while (s.wunde && s.heilung >= HEILEN_H) { s.wunde--; s.heilung -= HEILEN_H; }
+      if (!s.wunde) s.heilung = 0;
+    }
+    s.energie = grenze(s.energie + SCHLAF_PRO_H * h, 0, 100);
+    s.zustand = grenze(s.zustand + 5 * h, 0, 100);
+    if (s.energie >= 100) s.schlaeft = 0;
+  } else s.energie = sinken(s.energie, ENERGIE_PRO_H * h, boden);
+}
+function nachrechnen(s, jetzt, abwesend) {
+  if (jetzt > s.zeit) {
+    const h = (jetzt - s.zeit) / 3600 * ZEITRAFFER;
+    if (abwesend) vergehen(s, grenze(h, 0, ABWESEND_MAX_H), ABWESEND_MINDEST);
+    else vergehen(s, h, 0);
+  }
+  s.zeit = jetzt;
+}
+function stufe(xp, fraktion) {
+  let n = 0;
+  while (n < 5 && xp >= STUFEN_XP[fraktion][n + 1]) n++;
+  return n;
+}
+function stimmung(s) {
+  if (s.schlaeft) return "SCHLAEFT";
+  if (s.zustand < 25 || s.wunde >= 2) return "VERLETZT";
+  if (s.satt < 25) return "HUNGRIG";
+  if (s.krawall > 80) return "RAUFLUSTIG";
+  if (s.energie < 20) return "MUEDE";
+  if (s.laune < 30) return "GELANGWEILT";
+  return "ZUFRIEDEN";
+}
+function fuettern(s) {
+  if (s.schlaeft || s.auftragEnde) return "GEHT_NICHT";
+  if (s.satt > 90) return "SATT";
+  if (s.futter === 0) return "KEIN_FUTTER";
+  s.futter--; s.xp += 2;
+  s.satt = grenze(s.satt + 20, 0, 100);
+  s.zustand = grenze(s.zustand + 5, 0, 100);
+  return "OK";
+}
+function raufen(s) {
+  if (s.schlaeft || s.auftragEnde) return "GEHT_NICHT";
+  if (s.energie < 10) return "ZU_MUEDE";
+  if (s.laune < 90) s.xp += 3;
+  s.energie -= 5;
+  s.laune = grenze(s.laune + 15, 0, 100);
+  s.krawall = grenze(s.krawall - 10, 0, 100);
+  return "OK";
+}
+function sammelnStarten(s, jetzt) {
+  if (s.schlaeft || s.auftragEnde) return "GEHT_NICHT";
+  if (s.energie < 10) return "ZU_MUEDE";
+  s.auftragEnde = jetzt + (Math.trunc(SAMMELN_SEKUNDEN / ZEITRAFFER) || 1);
+  return "OK";
+}
+function sammelnFertig(s, jetzt, zufall) {   // zufall: 3 bis 8
+  if (!s.auftragEnde || s.auftragArt || jetzt < s.auftragEnde) return false;
+  s.auftragEnde = 0; s.xp += 5; s.futter += zufall;
+  s.energie = grenze(s.energie - 8, 0, 100);
+  s.zustand = grenze(s.zustand - 3, 0, 100);
+  return true;
+}
+const auftragDauer = art => Math.trunc((art ? ABENTEUER[art].min * 60 : SAMMELN_SEKUNDEN) / ZEITRAFFER) || 1;
+function losschicken(s, art, jetzt) {
+  if (s.schlaeft || s.auftragEnde) return "GEHT_NICHT";
+  if (s.wunde >= 3 || s.zustand < 25) return "ZU_KAPUTT";
+  if (s.energie < ABENTEUER[art].saft) return "ZU_MUEDE";
+  s.energie -= ABENTEUER[art].kosten;
+  s.auftragArt = art; s.auftragEnde = jetzt + auftragDauer(art);
+  return "OK";
+}
+function zurueckpfeifen(s) {              // ohne Beute, Saft bleibt verbraucht
+  if (!s.auftragEnde || !s.auftragArt) return "GEHT_NICHT";
+  s.auftragEnde = 0; s.auftragArt = 0;
+  return "OK";
+}
+function chancen(s, art) {
+  const a = ABENTEUER[art], n = stufe(s.xp, s.fraktion);
+  return { sieg: grenze(a.sieg + n * 4 + STAERKE[s.waffe], 20, 95),
+           gefahr: grenze(a.gefahr - n * 3 - STAERKE[s.panzer && s.panzer - 4] + s.wunde * 10, 5, 90) };
+}
+// saat: Zufallszahl ungleich 0. Gleiche Saat ergibt gleiches Ergebnis (wichtig für Tests und Firmware).
+function abenteuerFertig(s, jetzt, saat) {
+  if (!s.auftragEnde || !s.auftragArt || jetzt < s.auftragEnde) return null;
+  const wurf = n => { saat ^= saat << 13; saat ^= saat >>> 17; saat ^= saat << 5; return (saat >>> 0) % n; };
+  wurf(100); wurf(100);
+  const art = s.auftragArt, a = ABENTEUER[art], c = chancen(s, art);
+  const b = { art, sieg: wurf(100) < c.sieg, xp: 0, gammel: 0, ding: 0, doppelt: false, verband: 0, wunde: 0, narbe: 0 };
+  b.xp = b.sieg ? a.xp : Math.trunc(a.xp / 3);
+  if (s.krempel === TROETE) b.xp = Math.trunc(b.xp * 1.2);
+  b.gammel = b.sieg ? a.gammel + wurf(a.gammel) : Math.trunc(a.gammel / 3);
+  if (s.krempel === TASCHE) b.gammel = Math.trunc(b.gammel * 1.5);
+  if (b.sieg && wurf(100) < a.fund + (s.krempel === KNOCHEN ? 15 : 0)) {
+    const guete = a.von + wurf(a.bis - a.von + 1);
+    b.ding = wurf(3) * 4 + guete;
+    if (s.besitz >>> (b.ding - 1) & 1) { b.doppelt = true; b.gammel += 5; }
+    else s.besitz |= 1 << (b.ding - 1);
+  }
+  if (wurf(100) < a.verband) b.verband = 1;
+  if (wurf(100) < c.gefahr + (b.sieg ? 0 : 20)) {
+    b.wunde = Math.min(3 - s.wunde, art === 3 && wurf(100) < 35 ? 2 : 1);
+    s.zustand = grenze(s.zustand - 15 * b.wunde, 0, 100);
+    if (wurf(100) < a.narbe) {
+      const frei = [1, 2, 3].filter(i => !(s.narben >>> (i - 1) & 1));
+      if (frei.length) { b.narbe = frei[wurf(frei.length)]; s.narben |= 1 << (b.narbe - 1); }
+    }
+  }
+  s.wunde += b.wunde; s.xp += b.xp; s.futter += b.gammel; s.verband += b.verband;
+  s.auftragEnde = 0; s.auftragArt = 0;
+  return b;
+}
+function flicken(s) {
+  if (s.auftragEnde || !s.wunde) return "GEHT_NICHT";
+  if (!s.verband) return "KEIN_BAND";
+  s.verband--; s.wunde--; s.heilung = 0;
+  s.zustand = grenze(s.zustand + 15, 0, 100);
+  return "OK";
+}
+function anlegen(s, ding) {               // nochmal antippen = ablegen
+  if (s.auftragEnde || !(s.besitz >>> (ding - 1) & 1)) return "GEHT_NICHT";
+  const platz = PLAETZE[Math.trunc((ding - 1) / 4)];
+  s[platz] = s[platz] === ding ? 0 : ding;
+  return "OK";
+}
+// </REGELN>
+
+// <FORMAT> ------------------------------------------------------------
+// Spielstand-Datei, Version 2 (liest auch Version 1). Beschreibung: SPIELSTAND.md
+const FORMAT = "krawallgotchi", FORMAT_VERSION = 2;
+const FELDER_V1 = ["version", "fraktion", "nummer", "zeit", "auftragRest", "xp", "futter",
+                "satt", "energie", "laune", "zustand", "krawall", "schlaeft"];
+const FELDER = [...FELDER_V1, "auftragArt", "wunde", "heilung", "narben", "verband", "besitz", "waffe", "panzer", "krempel"];
+const OBERGRENZE = { version: 1e6, fraktion: 2, nummer: 4294967295, zeit: 4294967295, auftragRest: 28800,
+                     xp: 4294967295, futter: 4294967295, satt: 10000, energie: 10000, laune: 10000,
+                     zustand: 10000, krawall: 10000, schlaeft: 1,
+                     auftragArt: 3, wunde: 3, heilung: HEILEN_H * 100, narben: 7, verband: 4294967295, besitz: 4095, waffe: 4, panzer: 8, krempel: 12 };
+const felder = d => d.version === 1 ? FELDER_V1 : FELDER;
+function pruefsumme(d) {   // FNV-1a, 32 Bit, über "feld=zahl;" in fester Reihenfolge
+  let h = 2166136261;
+  for (const c of felder(d).map(f => f + "=" + d[f] + ";").join("")) {
+    h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h;
+}
+function verpacken(s) {
+  const d = { format: FORMAT, version: FORMAT_VERSION, fraktion: s.fraktion, nummer: s.nummer, zeit: s.zeit,
+    auftragRest: s.auftragEnde ? grenze(s.auftragEnde - s.zeit, 1, 28800) : 0, xp: s.xp, futter: s.futter };
+  for (const f of ["satt", "energie", "laune", "zustand", "krawall"]) d[f] = Math.round(s[f] * 100);
+  d.schlaeft = s.schlaeft ? 1 : 0;
+  for (const f of ["auftragArt", "wunde", "narben", "verband", "besitz", ...PLAETZE]) d[f] = s[f];
+  d.heilung = Math.round(s.heilung * 100);
+  d.pruefsumme = pruefsumme(d);
+  return JSON.stringify(d, null, 1);
+}
+// Neue Versionen ergänzen hier eine Umwandlung, damit alte Stände gültig bleiben.
+function umwandeln(d) {
+  if (d.version === 1) d = { ...d, version: 2, auftragArt: 0, wunde: 0, heilung: 0, narben: 0, verband: 2, besitz: 0, waffe: 0, panzer: 0, krempel: 0 };
+  return d;
+}
+function auspacken(text) {
+  let d;
+  try { d = JSON.parse(text); } catch { throw new Error("Das ist keine Spielstand-Datei."); }
+  if (!d || typeof d !== "object" || d.format !== FORMAT) throw new Error("Das ist keine Spielstand-Datei.");
+  if (!Number.isInteger(d.version) || d.version < 1) throw new Error("Der Spielstand ist beschädigt (version).");
+  if (d.version > FORMAT_VERSION) {
+    const e = new Error("Der Spielstand stammt aus einer neueren App-Version. Bitte zuerst die App aktualisieren.");
+    e.neuer = true; throw e;
+  }
+  for (const f of felder(d))
+    if (!Number.isInteger(d[f]) || d[f] < 0 || d[f] > OBERGRENZE[f]) throw new Error("Der Spielstand ist beschädigt (" + f + ").");
+  if (d.pruefsumme !== pruefsumme(d)) throw new Error("Die Prüfsumme passt nicht. Der Spielstand ist beschädigt oder wurde verändert.");
+  d = umwandeln(d);
+  PLAETZE.forEach((p, i) => {             // nur Dinge, die zum Platz gehören und ihm gehören
+    if (d[p] && (Math.trunc((d[p] - 1) / 4) !== i || !(d.besitz >>> (d[p] - 1) & 1))) throw new Error("Der Spielstand ist beschädigt (" + p + ").");
+  });
+  const s = { fraktion: d.fraktion, nummer: d.nummer, zeit: d.zeit,
+              auftragEnde: d.auftragRest ? d.zeit + d.auftragRest : 0, xp: d.xp, futter: d.futter, schlaeft: d.schlaeft };
+  for (const f of ["satt", "energie", "laune", "zustand", "krawall"]) s[f] = d[f] / 100;
+  for (const f of ["auftragArt", "wunde", "narben", "verband", "besitz", ...PLAETZE]) s[f] = d[f];
+  s.heilung = d.heilung / 100;
+  return s;
+}
+// </FORMAT>
+
+// <FIGUR> -------------------------------------------------------------
+// Nur Grundformen, die auch Arduino_GFX kennt. Zeichenfläche: 368 x 262.
+const F = { rost: "#a5461e", dunkel: "#6f2b12", hell: "#cf6a30", stahl: "#77736f", stahl2: "#46423f",
+            senf: "#f0b429", rot: "#dc2814", knochen: "#efe3cb", schwarz: "#0a0605", boden: "#1d1613", schrott: "#2b211c" };
+// zeug: {waffe, panzer, krempel, narben, wunde}. Jede Ebene kann durch ein Bild ersetzt werden.
+function figur(g, s, n, ms, akt, auftrag, zeug = {}) {
+  const abenteuer = auftrag === "ABENTEUER", narbe = i => (zeug.narben || 0) >>> (i - 1) & 1;
+  const ebene = (name, x, y, groesse, malen) => { if (!(g.bild && g.bild(name, x, y, groesse))) malen(); };
+  const r = 50 + n * 7, unten = 248;
+  const t = ms / 1000, wild = s === "RAUFLUSTIG", pennt = s === "SCHLAEFT";
+  let cx = 184, atem = Math.sin(t * (wild ? 9 : pennt ? 1.4 : 2.6)) * (wild ? 3 : 2);
+  if (wild) cx += Math.sin(t * 31) * 2;
+  if (auftrag) { cx += abenteuer ? 0 : Math.sin(t * 1.6) * 60; atem = -Math.abs(Math.sin(t * 8)) * 8; }
+  if (s === "STOLZ") atem = -Math.abs(Math.sin(t * 6)) * 12;
+  const cy = unten - r * 1.12 + atem + (pennt ? r * 0.1 : 0);
+  const linie = (x1, y1, x2, y2, d, f) => {
+    const l = Math.hypot(x2 - x1, y2 - y1) || 1, nx = (y2 - y1) / l * d / 2, ny = (x1 - x2) / l * d / 2;
+    g.fillTriangle(x1 + nx, y1 + ny, x1 - nx, y1 - ny, x2 + nx, y2 + ny, f);
+    g.fillTriangle(x1 - nx, y1 - ny, x2 - nx, y2 - ny, x2 + nx, y2 + ny, f);
+  };
+
+  // Schrottplatz
+  const weg = abenteuer ? t * 45 % 368 : 0;     // unterwegs zieht die Landschaft vorbei
+  for (const o of abenteuer ? [-weg, 368 - weg] : [0]) {
+    g.fillTriangle(o, 248, o + 34, 196, o + 78, 248, F.schrott);
+    if (abenteuer) g.fillTriangle(o + 130, 248, o + 176, 170, o + 232, 248, F.schrott);
+    g.fillRect(o + 292, 214, 46, 34, F.schrott);
+    g.fillTriangle(o + 318, 248, o + 352, 186, o + 368, 248, F.schrott);
+  }
+  g.fillRect(0, 246, 368, 16, F.boden);
+
+  const offen = { HUNGRIG: 0.34, RAUFLUSTIG: 0.3, STOLZ: 0.3, VERLETZT: 0.12, SCHLAEFT: 0.12 + 0.05 * Math.sin(t * 1.4) }[s] || 0.16;
+  const kauen = akt === "MAMPFEN" ? Math.abs(Math.sin(t * 14)) * r * 0.14 : 0;
+  const kf = n >= 3 ? F.stahl : F.dunkel, ky = cy + r * 0.12;
+  const mh = Math.max(r * offen, kauen + 5), my = ky + r * 0.17 + kauen * 0.5, mb = r * 0.76;
+
+  const eigen = g.bild && (g.bild("koerper-" + (n + 1) + "-" + s, cx, cy, r * 4) || g.bild("koerper-" + (n + 1), cx, cy, r * 4));
+  if (!eigen) {
+  // Schornsteine ab Stufe 5
+  if (n >= 4) for (const seite of [-1, 1]) {
+    const x = cx + seite * r * 0.62;
+    g.fillRect(x - 9, cy - r - 24, 18, 40, F.stahl2);
+    g.fillRect(x - 12, cy - r - 28, 24, 8, F.stahl);
+    for (let i = 0; i < 3; i++) {
+      const p = (t * 0.7 + i / 3 + seite * 0.1 + 1) % 1;
+      g.fillCircle(x + p * 10 * seite, cy - r - 34 - p * 26, 3 + p * 6, F.stahl2);
+    }
+  }
+  // Stiefel
+  for (const seite of [-1, 1]) {
+    g.fillRoundRect(cx + seite * r * 0.48 - r * 0.3, unten - r * 0.28, r * 0.6, r * 0.28, 5, F.stahl2);
+    g.fillRect(cx + seite * r * 0.48 - r * 0.3, unten - 5, r * 0.6, 5, F.schwarz);
+  }
+  // Ohren aus Blech
+  for (const seite of [-1, 1])
+    if (seite > 0 && narbe(2)) g.fillTriangle(cx + r * 0.8, cy - r * 0.45, cx + r * 0.8, cy - r * 0.1, cx + r * 0.98, cy - r * 0.36, F.dunkel);
+    else g.fillTriangle(cx + seite * r * 0.8, cy - r * 0.5, cx + seite * r * 0.8, cy - r * 0.05,
+                   cx + seite * r * 1.42, cy - r * (pennt || s === "MUEDE" ? 0.15 : 0.72), F.dunkel);
+  // Schädel
+  g.fillRoundRect(cx - r * 0.88, cy - r, r * 1.76, r * 1.5, r * 0.36, F.rost);
+  g.fillRoundRect(cx - r * 0.6, cy - r * 0.93, r * 0.7, r * 0.14, r * 0.07, F.hell);
+  // Narbe mit Schweißnähten
+  linie(cx + r * 0.38, cy - r * 0.92, cx + r * 0.62, cy - r * 0.55, 4, F.dunkel);
+  for (let i = 0; i < 3; i++) linie(cx + r * (0.36 + i * 0.09), cy - r * (0.76 - i * 0.12), cx + r * (0.52 + i * 0.09), cy - r * (0.86 - i * 0.12), 3, F.dunkel);
+
+  // Kopfschmuck
+  if (n < 2) {                                  // lose Schraube
+    g.fillRect(cx - r * 0.3 - 4, cy - r - 12, 8, 16, F.stahl);
+    g.fillRoundRect(cx - r * 0.3 - 10, cy - r - 18, 20, 8, 2, F.stahl);
+  } else if (n < 5) {                           // Blechhaube
+    g.fillRoundRect(cx - r * 0.72, cy - r * 1.14, r * 1.44, r * 0.36, r * 0.12, F.stahl);
+    g.fillTriangle(cx - r * 0.16, cy - r * 1.1, cx + r * 0.16, cy - r * 1.1, cx, cy - r * 1.42, F.senf);
+  } else {                                      // Schrottkrone
+    g.fillRect(cx - r * 0.66, cy - r * 1.18, r * 1.32, r * 0.28, F.senf);
+    for (let i = -2; i <= 2; i++)
+      g.fillTriangle(cx + i * r * 0.27 - r * 0.13, cy - r * 1.16, cx + i * r * 0.27 + r * 0.13, cy - r * 1.16,
+                     cx + i * r * 0.27, cy - r * (i % 2 ? 1.38 : 1.55), F.senf);
+    g.fillCircle(cx, cy - r * 1.04, r * 0.08, F.rot);
+  }
+
+  // Augen: tief, klein, ungleich groß
+  const blinzelt = ms % 3700 < 130;
+  for (const seite of [-1, 1]) {
+    const x = cx + seite * r * 0.4, y = cy - r * 0.3, gr = r * (seite < 0 ? 0.23 : 0.18);
+    g.fillCircle(x, y, gr * 1.25, F.schwarz);
+    const kaputt = s === "VERLETZT" && seite > 0;
+    if (seite > 0 && narbe(1)) {                // Augenklappe aus Blech
+      linie(x - r * 0.7, y - r * 0.42, x + r * 0.46, y + r * 0.12, r * 0.07, F.schwarz);
+      g.fillRoundRect(x - gr * 1.2, y - gr * 1.2, gr * 2.4, gr * 2.4, 4, F.stahl2);
+      g.fillCircle(x - gr * 0.7, y - gr * 0.7, 2.5, F.stahl); g.fillCircle(x + gr * 0.7, y + gr * 0.7, 2.5, F.stahl);
+    } else if (kaputt) {
+      linie(x - gr, y - gr, x + gr, y + gr, 5, F.rot); linie(x + gr, y - gr, x - gr, y + gr, 5, F.rot);
+    } else if (pennt || blinzelt || (s === "MUEDE" && seite > 0)) {
+      g.fillRect(x - gr, y - 2, gr * 2, 4, F.hell);
+    } else {
+      g.fillCircle(x, y, gr, wild ? F.rot : F.senf);
+      let px = Math.sin(t * 0.7) * gr * 0.3, py = 0;
+      if (s === "GELANGWEILT") { px = gr * 0.4; py = -gr * 0.4; }
+      if (s === "HUNGRIG") { px = 0; py = gr * 0.4; }
+      if (akt === "KLOPPEN" || wild) px = -seite * gr * 0.3;
+      g.fillCircle(x + px, y + py, gr * 0.42, F.schwarz);
+      if (s === "MUEDE") g.fillRect(x - gr * 1.2, y - gr * 1.2, gr * 2.4, gr * 1.1, F.rost);
+    }
+    // schwere Braue: innen tief = sauer, innen hoch = leidend
+    const innen = { RAUFLUSTIG: 0.16, HUNGRIG: 0.02, VERLETZT: -0.12, MUEDE: -0.08, GELANGWEILT: 0, STOLZ: 0.04, SCHLAEFT: 0, ZUFRIEDEN: 0.08 }[s];
+    const by = cy - r * (s === "STOLZ" ? 0.66 : 0.58);
+    linie(x + seite * r * 0.28, by - r * innen * 0.6, x - seite * r * 0.28, by + r * innen, r * 0.17, F.dunkel);
+  }
+
+  // Kiefer, ab Stufe 4 aus Stahl
+  g.fillRoundRect(cx - r * 1.06, ky + kauen * 0.5, r * 2.12, r * 0.74, r * 0.22, kf);
+  g.fillRoundRect(cx - mb, my, mb * 2, mh, 5, F.schwarz);
+  if (offen > 0.2 || kauen) g.fillRoundRect(cx - mb * 0.7, my + mh * 0.6, mb * 1.4, mh * 0.3, 3, Math.floor(t * 7) % 2 ? F.rot : F.senf);
+  // Hauer wachsen mit der Stufe
+  const hauer = r * (0.2 + n * 0.035);
+  for (const [px, k] of [[-0.6, 1], [-0.26, 0.55], [0.2, 0.6], [0.58, 0.9]])
+    g.fillTriangle(cx + px * r - r * 0.09, my + mh, cx + px * r + r * 0.09, my + mh, cx + px * r + (px < 0 ? -2 : 2), my + mh - hauer * k - mh * 0.45, F.knochen);
+  for (let i = 0; i <= n; i++) g.fillCircle(cx + (i - n / 2) * r * 0.3, ky + r * 0.65, 3.5, n >= 3 ? F.senf : F.stahl);
+
+  // Pflaster und Dellen bei Wunden
+  if (zeug.wunde) { linie(cx - r * 0.66, cy - r * 0.72, cx - r * 0.3, cy - r * 0.86, r * 0.12, F.knochen); linie(cx - r * 0.56, cy - r * 0.92, cx - r * 0.4, cy - r * 0.66, r * 0.12, F.knochen); }
+  if (zeug.wunde > 1) { linie(cx - r * 0.95, ky + r * 0.52, cx - r * 0.45, ky + r * 0.62, r * 0.13, F.knochen); g.fillRoundRect(cx + r * 0.7, ky + r * 0.3, 6, 8 + t * 16 % 20, 3, F.schwarz); }
+  if (zeug.wunde > 2) { linie(cx - r * 0.86, cy - r * 0.98, cx + r * 0.86, cy - r * 0.76, r * 0.13, F.knochen); }
+  }   // Ende eingebauter Körper
+
+  // Krempel baumelt am linken Ohr
+  if (zeug.krempel) {
+    const kx = cx - r * 1.3 + Math.sin(t * 3) * 3, y0 = cy - r * 0.6, y = y0 + r * 0.3, k = r * 0.16;
+    ebene("krempel-" + (zeug.krempel - 8), kx, y, r * 0.8, () => {
+      linie(cx - r * 1.3, y0, kx, y, 2, F.knochen);
+      if (zeug.krempel === 9) { linie(kx, y, kx, y + k * 2, k * 0.6, F.knochen); for (const [a, b] of [[-1, 0], [1, 0], [-1, 2], [1, 2]]) g.fillCircle(kx + a * k * 0.4, y + b * k, k * 0.42, F.knochen); }
+      if (zeug.krempel === 10) { g.fillCircle(kx, y + k, k * 1.3, F.hell); g.fillRect(kx - k * 0.6, y - k * 0.5, k * 1.2, k * 0.5, F.senf); }
+      if (zeug.krempel === 11) { g.fillTriangle(kx, y, kx - k * 1.2, y + k * 2.4, kx + k * 1.2, y + k * 2.4, F.senf); g.fillRect(kx - k * 1.2, y + k * 2.2, k * 2.4, 3, F.rot); }
+      if (zeug.krempel === 12) { g.fillCircle(kx, y + k, k * 1.3, F.stahl); g.fillCircle(kx, y + k, k * 0.6, F.schwarz); }
+    });
+  }
+
+  // Fäuste
+  for (const seite of [-1, 1]) {
+    let fx = cx + seite * r * 1.22, fy = cy + r * 0.52, fr = r * 0.25;
+    if (wild) fy -= r * 0.3 + Math.sin(t * 16 + seite) * 5;
+    if (s === "STOLZ") { fy = cy - r * (seite > 0 && zeug.waffe ? 0.2 : 0.95); fx = cx + seite * r * 1.3; }
+    if (pennt || s === "MUEDE") fy += r * 0.2;
+    if (akt === "KLOPPEN" && (Math.floor(t * 8) % 2 ? 1 : -1) === seite) { fx = cx + seite * r * 0.5; fy = cy + r * 0.5; fr = r * 0.44; }
+    if (n >= 2 && !eigen) g.fillCircle(cx + seite * r * 1.02, cy + r * 0.12, r * 0.2, F.stahl);   // Schulterblech
+    if (seite > 0 && zeug.waffe) ebene("waffe-" + zeug.waffe, fx, fy, r * 2.4, () => {
+      const w = zeug.waffe, dx = r * 0.3, ex = fx + dx, ey = fy - r * 0.95;   // Stiel von der Faust nach oben
+      linie(fx - dx * 0.4, fy + r * 0.35, ex, ey, r * (w === 1 ? 0.14 : 0.11), w === 1 ? F.stahl : F.hell);
+      if (w === 1) linie(ex, ey, ex - r * 0.34, ey - r * 0.12, r * 0.14, F.stahl);
+      if (w === 2) { linie(fx + dx * 0.4, fy - r * 0.4, ex, ey, r * 0.27, F.hell); for (let i = 0; i < 3; i++) { const y = fy - r * (0.5 + i * 0.18), x = fx + dx * (0.5 + i * 0.19); linie(x - r * 0.25, y, x + r * 0.25, y - r * 0.05, 3, F.knochen); } }
+      if (w === 3) { for (let i = 0; i < 8; i++) { const q = i * 0.785 + (akt || wild ? t * 12 : 0); g.fillTriangle(ex + Math.cos(q) * r * 0.24, ey + Math.sin(q) * r * 0.24, ex + Math.cos(q + 0.6) * r * 0.24, ey + Math.sin(q + 0.6) * r * 0.24, ex + Math.cos(q + 0.5) * r * 0.42, ey + Math.sin(q + 0.5) * r * 0.42, F.knochen); } g.fillCircle(ex, ey, r * 0.29, F.stahl); g.fillCircle(ex, ey, r * 0.08, F.rot); }
+      if (w === 4) { g.fillRoundRect(ex - r * 0.42, ey - r * 0.24, r * 0.84, r * 0.46, 4, F.stahl); g.fillRect(ex - r * 0.42, ey - r * 0.24, r * 0.12, r * 0.46, F.senf); g.fillRect(ex + r * 0.3, ey - r * 0.24, r * 0.12, r * 0.46, F.senf); }
+    });
+    if (!eigen) {
+      if (seite < 0 && narbe(3)) {              // Hakenhand
+        g.fillRect(fx - fr * 0.6, fy - fr * 0.9, fr * 1.2, fr * 0.8, F.hell);
+        linie(fx, fy - fr * 0.2, fx, fy + fr * 0.6, 6, F.stahl); linie(fx, fy + fr * 0.6, fx - fr * 0.8, fy + fr, 6, F.stahl); linie(fx - fr * 0.8, fy + fr, fx - fr * 0.9, fy + fr * 0.3, 5, F.stahl);
+      } else {
+        g.fillCircle(fx, fy, fr, F.rost);
+        for (let i = -1; i <= 1; i++) g.fillRect(fx + i * fr * 0.5 - 1.5, fy - fr * 0.1, 3, fr * 0.75, F.dunkel);
+      }
+    }
+    if (seite < 0 && zeug.panzer) ebene("panzer-" + (zeug.panzer - 4), fx, fy, r * 1.2, () => {
+      const p = zeug.panzer - 4, x = fx - r * 0.08, q = r * 0.42;
+      if (p === 1) { g.fillCircle(x, fy, q * 0.9, F.stahl); g.fillCircle(x, fy, q * 0.7, F.stahl2); g.fillRoundRect(x - q * 0.35, fy - 4, q * 0.7, 8, 3, F.senf); }
+      if (p === 2) { g.fillCircle(x, fy, q, F.stahl2); for (let i = -1; i <= 1; i++) g.fillRect(x - q * 0.6, fy + i * q * 0.42 - 3, q * 1.2, 6, F.schwarz); }
+      if (p === 3) { g.fillRoundRect(x - q * 0.9, fy - q, q * 1.8, q * 2, 4, F.stahl); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0]]) g.fillCircle(x + a * q * 0.65, fy + b * q * 0.75, 4, F.senf); }
+      if (p === 4) { g.fillRoundRect(x - q, fy - q * 1.15, q * 2, q * 2.3, 5, F.stahl2); g.fillRoundRect(x - q * 0.7, fy - q * 0.6, q * 1.4, q * 0.9, 3, F.schwarz); g.fillRect(x - q * 0.6, fy - q * 0.1, q * 1.2, q * 0.3, Math.floor(t * 7) % 2 ? F.rot : F.senf); g.fillRect(x - q * 0.7, fy + q * 0.6, q * 1.4, 5, F.stahl); }
+    });
+  }
+
+  // Zutaten je Stimmung
+  if (s === "HUNGRIG" && !akt && !eigen) g.fillRoundRect(cx + r * 0.36, my + mh, 6, 6 + (t * 18) % 22, 3, F.senf);
+  if (wild) for (const seite of [-1, 1]) { const p = (t * 1.8) % 1; g.fillCircle(cx + seite * (r * 1.3 + p * 24), cy - r * 0.5 - p * 14, 5 + p * 5, F.stahl); }
+  if (s === "VERLETZT" && Math.floor(t * 6) % 3 === 0) for (let i = 0; i < 4; i++) linie(cx - r * 0.7, cy - r * 0.7, cx - r * 0.7 - 14 * Math.cos(i), cy - r * 0.7 - 16 * Math.sin(i + 0.4), 3, F.senf);
+  if (pennt) for (let i = 0; i < 3; i++) {
+    const p = (t * 0.35 + i / 3) % 1, x = cx + r + 8 + p * 34, y = cy - r * 0.6 - p * 60, g2 = 6 + p * 9;
+    linie(x, y, x + g2, y, 3, F.knochen); linie(x + g2, y, x, y + g2, 3, F.knochen); linie(x, y + g2, x + g2, y + g2, 3, F.knochen);
+  }
+  if (auftrag && !abenteuer) { g.fillCircle(cx + r * 0.95, cy - r * 0.35, r * 0.42, F.stahl2); g.fillRect(cx + r * 0.85, cy - r * 0.9, r * 0.2, r * 0.2, F.senf); }
+  if (akt === "MAMPFEN") for (let i = 0; i < 3; i++) { const p = (t * 1.6 + i / 3) % 1; g.fillRoundRect(cx - 40 + i * 34 + (6 - i * 6) * p, my - 80 + p * 80, 12, 10, 2, i % 2 ? F.stahl : F.hell); }
+  if (akt === "KLOPPEN") for (let i = 0; i < 6; i++) { const w = i * 1.05 + Math.floor(t * 8); linie(184 + Math.cos(w) * r * 1.35, cy + Math.sin(w) * r, 184 + Math.cos(w) * r * 1.65, cy + Math.sin(w) * r * 1.25, 5, F.senf); }
+}
+// </FIGUR>
+
+// ---- Speicher: zwei Kopien, die neuere gültige zählt -----------------
+const $ = id => document.getElementById(id);
+const testmodus = location.hash === "#test";
+const V = testmodus ? "krawall-test-" : "krawall-";
+if (testmodus) ZEITRAFFER = 60;
+const ablage = (() => {
+  try { localStorage.setItem("krawall-probe", "1"); localStorage.removeItem("krawall-probe"); return localStorage; }
+  catch { return null; }
+})();
+const jetzt = () => Math.floor(Date.now() / 1000);
+const lies = k => { try { return ablage && ablage.getItem(V + k); } catch { return null; } };
+const schreib = (k, w) => { ablage.setItem(V + k, w); };
+let speicherSperre = false, letztesSpeichern = 0, gemeldet = "";
+
+function warnung(text) { gemeldet = text; $("hinweisSpeicher").textContent = text; $("hinweisSpeicher").hidden = !text; }
+
+function laden() {
+  let bester = null, fehler = 0, neuer = false;
+  for (const k of ["a", "b"]) {
+    const roh = lies(k);
+    if (!roh) continue;
+    try { const s = auspacken(roh); if (!bester || s.nummer > bester.nummer) bester = s; }
+    catch (e) { fehler++; if (e.neuer) neuer = true; else { try { schreib("kaputt-" + k, roh); } catch {} } }
+  }
+  if (neuer) {
+    speicherSperre = true;
+    warnung("Dein Spielstand stammt aus einer neueren App-Version. Es wird nichts überschrieben. Bitte die Seite neu laden oder die App aktualisieren.");
+  } else if (!bester && fehler) warnung("Beide Kopien des Spielstands sind beschädigt. Bitte deine letzte Sicherung importieren.");
+  return bester;
+}
+function speichern() {
+  letztesSpeichern = Date.now();
+  if (speicherSperre) return false;
+  if (!ablage) { warnung("Dieser Browser speichert hier nichts. Bitte vor dem Schließen exportieren."); status(); return false; }
+  st.nummer++;
+  try {
+    schreib(st.nummer & 1 ? "a" : "b", verpacken(st));
+    status(); return true;
+  } catch { warnung("Speichern ist fehlgeschlagen. Bitte jetzt exportieren."); return false; }
+}
+function status() {
+  $("status").textContent = ablage && !speicherSperre
+    ? "Automatisch gespeichert um " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr"
+    : "Nicht automatisch gespeichert";
+  const letzter = Number(lies("export")) || Number(lies("beginn")) || 0;
+  $("hinweisExport").hidden = testmodus || !ablage || !letzter || jetzt() - letzter < 7 * 86400;
+}
+
+// ---- Spielzustand ---------------------------------------------------
+let st = laden();
+if (!st) { st = neuesSpiel(jetzt()); if (ablage && !lies("beginn")) try { schreib("beginn", String(jetzt())); } catch {} }
+let meldung = "", meldungBis = 0, stolzBis = 0, akt = null, aktBis = 0;
+const ruhig = matchMedia("(prefers-reduced-motion: reduce)");
+
+function uhrPruefen() {   // Uhr zurückgestellt: Auftrag nicht ewig laufen lassen
+  const d = auftragDauer(st.auftragArt);
+  if (st.auftragEnde > jetzt() + d) st.auftragEnde = jetzt() + d;
+}
+function aufholen() { nachrechnen(st, jetzt(), jetzt() - st.zeit > 60); }   // lange Lücke = Abwesenheit
+function sagen(text, dauer = 2500) { meldung = text; meldungBis = Date.now() + dauer; $("ansage").textContent = text; }
+function aufstiegPruefen(vorher) {
+  const n = stufe(st.xp, st.fraktion);
+  if (n > vorher) { stolzBis = Date.now() + 6000; sagen(NAMEN.aufstieg + " " + NAMEN.stufen[n] + "!", 6000); }
+}
+let bericht = null;                                // wartet, solange ein anderer Dialog offen ist
+function auftragPruefen() {
+  if (bericht && !$("dlg").open) { berichten(bericht); bericht = null; }
+  if (st.auftragArt) {
+    const vor = stufe(st.xp, st.fraktion), b = abenteuerFertig(st, jetzt(), 1 + Math.floor(Math.random() * 4294967294));
+    if (!b) return;
+    if (b.sieg) stolzBis = Date.now() + 4000;
+    sagen(b.sieg ? NAMEN.sieg : NAMEN.pleite, 4000);
+    aufstiegPruefen(vor); speichern();
+    if ($("dlg").open) bericht = b; else berichten(b);
+    return;
+  }
+  const vorher = stufe(st.xp, st.fraktion), beute = 3 + Math.floor(Math.random() * 6);
+  if (!sammelnFertig(st, jetzt(), beute)) return;
+  stolzBis = Date.now() + 4000;
+  sagen(NAMEN.beute + " +" + beute, 4000);
+  aufstiegPruefen(vorher); speichern();
+}
+function machen(tat, art) {
+  aufholen();
+  const vorher = stufe(st.xp, st.fraktion), e = tat();
+  if (e === "KEIN_FUTTER") sagen(NAMEN.keinFutter);
+  if (e === "SATT") sagen(NAMEN.istSatt);
+  if (e === "ZU_MUEDE") sagen(NAMEN.zuMuede);
+  if (e === "ZU_KAPUTT") sagen(NAMEN.zuKaputt);
+  if (e === "KEIN_BAND") sagen(NAMEN.keinBand);
+  if (e === "OK") {
+    if (art) { akt = art; aktBis = Date.now() + 900; }
+    if (art === "KLOPPEN") { const w = $("schirm"); w.classList.remove("wackel"); void w.offsetWidth; w.classList.add("wackel"); }
+    aufstiegPruefen(vorher); speichern();
+  }
+  anzeigen();
+}
+$("kFuettern").onclick = () => machen(() => fuettern(st), "MAMPFEN");
+$("kRaufen").onclick = () => machen(() => raufen(st), "KLOPPEN");
+$("kSchlafen").onclick = () => machen(() => { if (st.auftragEnde) return "GEHT_NICHT"; st.schlaeft = st.schlaeft ? 0 : 1; return "OK"; });
+$("kFlicken").onclick = () => machen(() => { const e = flicken(st); if (e === "OK") sagen(NAMEN.geflickt); return e; });
+const dauerText = m => m < 60 ? m + " Minuten" : m / 60 + " Stunden";
+$("kSammeln").onclick = () => {
+  if (st.auftragArt) {
+    dialog("Zurückpfeifen?", "Er kommt sofort heim, aber ohne Beute und ohne XP. Der verbrauchte Saft ist weg.".replace("Saft", NAMEN.werte.energie), [
+      [NAMEN.knopf.zurueck, () => machen(() => { const e = zurueckpfeifen(st); if (e === "OK") sagen(NAMEN.zurueckgepfiffen); return e; })], ["Weitermachen lassen", null, true]]);
+    return;
+  }
+  const tasten = [[NAMEN.knopf.sammeln + "\n5 Minuten, ungefährlich", () => machen(() => sammelnStarten(st, jetzt())), true]];
+  for (const art of [1, 2, 3]) {
+    const a = ABENTEUER[art], c = chancen(st, art);
+    const zu = st.wunde >= 3 || st.zustand < 25 ? "Zu kaputt: erst flicken oder pennen" : st.energie < a.saft ? `Braucht ${a.saft} ${NAMEN.werte.energie}` : "";
+    tasten.push([NAMEN.abenteuer[art - 1] + "\n" + dauerText(a.min) + (zu ? ". " + zu : `, Sieg ${c.sieg} %, Wunde ${c.gefahr} bis ${Math.min(100, c.gefahr + 20)} %, kostet ${a.kosten} ${NAMEN.werte.energie}`),
+      () => machen(() => losschicken(st, art, jetzt())), false, !!zu]);
+  }
+  tasten.push(["Hierbleiben"]);
+  dialog(NAMEN.knopf.raus, "Wo soll er hin? Unterwegs kannst du ihn nicht füttern.", tasten);
+};
+function berichten(b) {
+  const u = document.createElement("ul"); u.className = "bericht";
+  const z = [b.sieg ? NAMEN.sieg : NAMEN.pleite, "+" + b.xp + " XP", "+" + b.gammel + " " + NAMEN.futter];
+  if (b.ding) z.push(b.doppelt ? NAMEN.dinge[b.ding - 1] + ": hat er schon, dafür +5 " + NAMEN.futter + " (eingerechnet)" : "Neu: " + NAMEN.dinge[b.ding - 1] + " (" + wirkung(b.ding) + ")");
+  if (b.verband) z.push("+1 " + NAMEN.verband);
+  z.push(b.wunde ? "Verwundet: " + NAMEN.wunden[st.wunde] : "Keine neue Wunde");
+  if (b.narbe) z.push("Narbe für immer: " + NAMEN.narben[b.narbe - 1]);
+  for (const t of z) { const l = document.createElement("li"); l.textContent = t; u.append(l); }
+  const tasten = [["Gut so", null, true]];
+  if (b.ding && !b.doppelt) tasten.unshift([NAMEN.dinge[b.ding - 1] + " anlegen", () => { if (st[PLAETZE[Math.trunc((b.ding - 1) / 4)]] !== b.ding) machen(() => anlegen(st, b.ding)); }]);
+  dialog("Zurück: " + NAMEN.abenteuer[b.art - 1], u, tasten);
+}
+function wirkung(d) {
+  const w = STAERKE[(d - 1) % 4 + 1];
+  return d <= 4 ? `Sieg +${w} %` : d <= 8 ? `Wunde -${w} %` : { 9: "mehr Funde", 10: `50 % mehr ${NAMEN.futter}`, 11: "20 % mehr XP", 12: "Wunden heilen doppelt so schnell" }[d];
+}
+$("kZeug").onclick = function zeigen() {
+  const box = document.createElement("div"); let anzahl = 0;
+  PLAETZE.forEach((p, i) => {
+    const h = document.createElement("h3"); h.className = "platz laut"; h.textContent = NAMEN.plaetze[i]; box.append(h);
+    let da = 0;
+    for (let d = i * 4 + 1; d <= i * 4 + 4; d++) {
+      if (!(st.besitz >>> (d - 1) & 1)) continue;
+      da++; anzahl++;
+      const b = document.createElement("button"), k = document.createElement("small"), an = st[p] === d;
+      b.className = "ding"; b.setAttribute("aria-pressed", an); b.disabled = !!st.auftragEnde;
+      b.textContent = NAMEN.dinge[d - 1]; k.textContent = wirkung(d) + (an ? ", angelegt" : ""); b.append(k);
+      b.onclick = () => { machen(() => anlegen(st, d)); zeigen(); };
+      box.append(b);
+    }
+    if (!da) { const l = document.createElement("p"); l.textContent = "Noch nix. Abenteuer bringen welches."; box.append(l); }
+  });
+  if (st.auftragEnde) { const l = document.createElement("p"); l.textContent = "Umziehen geht erst, wenn er zurück ist."; box.append(l); }
+  dialog("Zeug: " + anzahl + " von 12", box, [["Schließen", null, true]]);
+};
+
+// ---- Anzeige --------------------------------------------------------
+$("titel").textContent = NAMEN.titel; $("fraktion").textContent = NAMEN.fraktion;
+$("futterName").textContent = NAMEN.futter;
+$("kFuettern").textContent = NAMEN.knopf.fuettern; $("kRaufen").textContent = NAMEN.knopf.raufen;
+$("kFlicken").textContent = NAMEN.knopf.flicken; $("verbandName").textContent = NAMEN.verband;
+$("hinweisTest").hidden = !testmodus;
+const messer = {};
+for (const [k, name] of Object.entries(NAMEN.werte)) {
+  const z = document.createElement("div"); z.className = "wert";
+  const a = document.createElement("span"), b = document.createElement("div"), i = document.createElement("i"), c = document.createElement("b");
+  a.textContent = name; b.className = "messer"; b.append(i); z.append(a, b, c); $("werte").append(z);
+  messer[k] = { b, i, c };
+}
+const setze = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+function laune() { const s = stimmung(st); return Date.now() < stolzBis && s !== "SCHLAEFT" ? "STOLZ" : s; }
+function anzeigen() {
+  const n = stufe(st.xp, st.fraktion), s = laune(), xp = STUFEN_XP[st.fraktion];
+  setze($("rang"), NAMEN.stufen[n]);
+  const fort = n < 5 ? (st.xp - xp[n]) / (xp[n + 1] - xp[n]) * 100 : 100;
+  $("xp").firstElementChild.style.width = fort + "%"; $("xp").setAttribute("aria-valuenow", Math.floor(fort));
+  for (const k in messer) {
+    messer[k].i.style.width = st[k] + "%"; setze(messer[k].c, String(Math.floor(st[k])));
+    messer[k].b.classList.toggle("knapp", k !== "krawall" && st[k] < 25);
+  }
+  setze($("futter"), String(st.futter));
+  setze($("xpZahl"), n < 5 ? st.xp + " / " + xp[n + 1] : String(st.xp));
+  let text;
+  if (Date.now() < meldungBis) text = meldung;
+  else if (st.auftragEnde) {
+    const rest = Math.max(0, st.auftragEnde - jetzt());
+    const h = Math.floor(rest / 3600), m = Math.floor(rest / 60) % 60, zz = x => String(x).padStart(2, "0");
+    const uhr = (h ? h + ":" + zz(m) : m) + ":" + zz(rest % 60), ereignis = Math.floor(Date.now() / 5000);
+    text = !st.auftragArt ? NAMEN.knopf.unterwegs + " " + uhr
+      : ereignis % 2 ? NAMEN.unterwegs[(ereignis >> 1) % NAMEN.unterwegs.length] : "Zurück in " + uhr;
+  } else { const liste = NAMEN.sprueche[s]; text = liste[Math.floor(Date.now() / 8000) % liste.length]; }
+  setze($("spruch"), text);
+  setze($("kSchlafen"), st.schlaeft ? NAMEN.knopf.wecken : NAMEN.knopf.schlafen);
+  setze($("kSammeln"), st.auftragArt ? NAMEN.knopf.zurueck : NAMEN.knopf.raus);
+  $("kSammeln").disabled = !!st.schlaeft || (!!st.auftragEnde && !st.auftragArt);
+  setze($("wunde"), NAMEN.wunden[st.wunde]); setze($("verband"), String(st.verband));
+  $("kFlicken").disabled = !st.wunde || !!st.auftragEnde;
+  $("narbenZeile").hidden = !st.narben;
+  setze($("narben"), NAMEN.narben.filter((_, i) => st.narben >>> i & 1).join(", "));
+  for (const id of ["kFuettern", "kRaufen"]) $(id).disabled = !!(st.auftragEnde || st.schlaeft);
+  $("kSchlafen").disabled = !!st.auftragEnde;
+  $("bild").setAttribute("aria-label", NAMEN.stufen[n] + ", Stimmung: " + { ZUFRIEDEN: "zufrieden", HUNGRIG: "hungrig", RAUFLUSTIG: "rauflustig",
+    GELANGWEILT: "gelangweilt", MUEDE: "müde", VERLETZT: "verletzt", STOLZ: "stolz", SCHLAEFT: "schläft" }[s]);
+}
+const ctx = $("bild").getContext("2d");
+const g = {
+  fillRect(x, y, w, h, f) { ctx.fillStyle = f; ctx.fillRect(x, y, w, h); },
+  fillCircle(x, y, r, f) { ctx.fillStyle = f; ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, 7); ctx.fill(); },
+  fillTriangle(a, b, c, d, e, h, f) { ctx.fillStyle = f; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.lineTo(e, h); ctx.fill(); },
+  fillRoundRect(x, y, w, h, r, f) {
+    r = Math.max(0, Math.min(r, w / 2, h / 2)); ctx.fillStyle = f; ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.fill();
+  },
+};
+const bilder = {};                                 // eigene Grafiken, siehe GRAFIK
+for (const [name, datei] of Object.entries(GRAFIK)) {
+  const b = new Image(); b.onload = () => { bilder[name] = b; }; b.src = "grafik/" + datei;
+}
+g.bild = (name, x, y, groesse) => {
+  const b = bilder[name]; if (!b) return false;
+  ctx.drawImage(b, x - groesse / 2, y - groesse / 2, groesse, groesse); return true;
+};
+let letztesBild = 0;
+function bild(ms) {
+  requestAnimationFrame(bild);
+  if (ms - letztesBild < 40) return;
+  letztesBild = ms;
+  if (Date.now() > aktBis) akt = null;
+  ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, 368, 262);
+  figur(g, laune(), stufe(st.xp, st.fraktion), ruhig.matches ? 1000 : ms, akt, st.auftragArt ? "ABENTEUER" : !!st.auftragEnde, st);
+}
+
+// ---- Dialoge --------------------------------------------------------
+function dialog(titel, inhalt, tasten) {
+  $("dlgTitel").textContent = titel; $("dlgInhalt").replaceChildren(); $("dlgTasten").replaceChildren();
+  if (typeof inhalt === "string") { const p = document.createElement("p"); p.textContent = inhalt; $("dlgInhalt").append(p); }
+  else $("dlgInhalt").append(inhalt);
+  for (const [text, tat, haupt, aus] of tasten) {
+    const b = document.createElement("button"), [erste, zweite] = text.split("\n"); b.textContent = erste; b.disabled = !!aus;
+    if (zweite) { const k = document.createElement("small"); k.textContent = zweite; b.append(k); }
+    if (haupt) b.className = "haupt";
+    b.onclick = () => { $("dlg").close(); if (tat) tat(); };
+    $("dlgTasten").append(b);
+  }
+  if (!$("dlg").open) $("dlg").showModal();
+}
+function vergleich(alt, neu) {
+  const t = document.createElement("table");
+  const zeile = (a, b, c, kopf) => { const r = t.insertRow(); for (const x of [a, b, c]) { const z = document.createElement(kopf ? "th" : "td"); z.textContent = x; r.append(z); } };
+  const datum = s => new Date(s.zeit * 1000).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" });
+  zeile("", "Jetzt", "Datei", true);
+  zeile("Stufe", NAMEN.stufen[stufe(alt.xp, alt.fraktion)], NAMEN.stufen[stufe(neu.xp, neu.fraktion)]);
+  zeile("XP", alt.xp, neu.xp); zeile(NAMEN.futter, alt.futter, neu.futter);
+  const stueck = s => s.besitz.toString(2).replace(/0/g, "").length + " von 12"; zeile("Zeug", stueck(alt), stueck(neu)); zeile("Stand", datum(alt), datum(neu));
+  return t;
+}
+function sichern() {   // vor jedem Überschreiben: aktuellen Stand zurücklegen
+  if (!ablage) return true;
+  try { schreib("sicherung", verpacken(st)); return true; } catch { return false; }
+}
+function uebernehmen(neu, text) {
+  if (speicherSperre) { dialog("Gesperrt", "Hier liegt ein Spielstand aus einer neueren App-Version. Bitte zuerst die App aktualisieren.", [["OK", null, true]]); return; }
+  if (!sichern()) { dialog("Abgebrochen", "Der alte Spielstand konnte nicht gesichert werden. Es wurde nichts geändert.", [["OK", null, true]]); return; }
+  // Uhren von Geräten können abweichen: ab jetzt weiterzählen, ohne Strafe
+  const rest = neu.auftragEnde ? neu.auftragEnde - neu.zeit : 0;
+  neu.zeit = jetzt(); neu.auftragEnde = rest ? jetzt() + rest : 0;
+  neu.nummer = Math.max(neu.nummer, st.nummer);
+  st = neu; warnung(""); stolzBis = meldungBis = 0;
+  const ok = speichern(); anzeigen();
+  dialog("Fertig", text + (ok ? "" : "\n\nAchtung: Automatisches Speichern geht hier nicht."), [["Weiter", null, true]]);
+}
+
+$("kExport").onclick = async () => {
+  aufholen(); speichern();
+  const d = new Date(), z = x => String(x).padStart(2, "0");
+  const name = `krawallgotchi_${testmodus ? "test_" : ""}${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}.json`;
+  const datei = new File([verpacken(st)], name, { type: "application/json" });
+  const fertig = () => { try { if (ablage) schreib("export", String(jetzt())); } catch {} status(); };
+  if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [datei] })) {
+    try { await navigator.share({ files: [datei] }); fertig(); return; }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(datei); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  fertig();
+};
+$("kImport").onclick = () => $("datei").click();
+$("datei").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  try {
+    if (f.size > 20000) throw new Error("Die Datei ist zu groß für einen Spielstand.");
+    const neu = auspacken(await f.text());
+    dialog("Spielstand ersetzen?", vergleich(st, neu), [
+      ["Datei übernehmen", () => uebernehmen(neu, "Spielstand geladen. Den vorherigen findest du unter „Mehr“."), true], ["Abbrechen"]]);
+  } catch (x) { dialog("Import geht nicht", x.message + "\n\nDein aktueller Spielstand ist unverändert.", [["OK", null, true]]); }
+};
+$("kHilfe").onclick = () => {
+  const u = document.createElement("ul"), w = NAMEN.werte, k = NAMEN.knopf;
+  for (const t of [
+    `${k.fuettern}: kostet 1 ${NAMEN.futter}, füllt ${w.satt} und flickt etwas ${w.zustand}.`,
+    `${k.raufen}: bringt ${w.laune} und XP, senkt ${w.krawall}, kostet ${w.energie}.`,
+    `${k.schlafen}: füllt ${w.energie} und repariert ${w.zustand}.`,
+    `${k.raus}: ${k.sammeln} (5 Minuten, 3 bis 8 ${NAMEN.futter}) oder Abenteuer mit XP, Zeug und Wunden.`,
+    `Wunden: ${k.flicken} kostet 1 ${NAMEN.verband}. Oder ${k.schlafen}: 4 Stunden je Wunde. Ab „${NAMEN.wunden[3]}“ geht er nicht mehr los.`,
+    "Narben bleiben für immer. Sie schaden nicht, sehen aber gut aus.",
+    "Abenteuer laufen weiter, wenn die App zu ist. Eine Benachrichtigung gibt es nicht.",
+    "Er stirbt nicht. Bist du weg, zählen höchstens 12 Stunden, und nichts fällt dabei unter 10.",
+    "iPhone: In Safari „Teilen“ und „Zum Home-Bildschirm“ wählen. Diese App hat einen eigenen Spielstand. Den aus Safari vorher exportieren und dort importieren.",
+    "Exportiere regelmäßig. Browserdaten können gelöscht werden.",
+  ]) { const l = document.createElement("li"); l.textContent = t; u.append(l); }
+  dialog("So geht's", u, [["Alles klar", null, true]]);
+};
+$("kMehr").onclick = () => {
+  const tasten = [];
+  let alt = null; try { alt = auspacken(lies("sicherung") || ""); } catch {}
+  if (alt) tasten.push(["Vorherigen Spielstand zurückholen", () => dialog("Zurückholen?", vergleich(st, alt), [["Zurückholen", () => uebernehmen(alt, "Der vorherige Spielstand ist wieder da."), true], ["Abbrechen"]])]);
+  if (testmodus) tasten.push(["Test: nächste Stufe", () => {
+    const n = stufe(st.xp, st.fraktion); if (n < 5) { st.xp = STUFEN_XP[st.fraktion][n + 1]; aufstiegPruefen(n); speichern(); anzeigen(); } }]);
+  tasten.push([testmodus ? "Testmodus beenden" : "Testmodus starten (60-mal schneller)", () => { speichern(); location.hash = testmodus ? "" : "test"; }]);
+  tasten.push(["Neu anfangen", () => dialog("Wirklich neu anfangen?", "Der jetzige Spielstand wird unter „Mehr“ zurückgelegt. Er bleibt dort bis zum nächsten Import oder Neustart.",
+    [["Neu anfangen", () => uebernehmen(neuesSpiel(jetzt()), "Ein neuer " + NAMEN.stufen[0] + " ist da.")], ["Abbrechen", null, true]])]);
+  tasten.push(["Schließen", null, true]);
+  dialog("Mehr", "Version " + APP_VERSION + ", Spielstand-Format " + FORMAT_VERSION, tasten);
+};
+addEventListener("hashchange", () => location.reload());
+
+// ---- Ablauf ---------------------------------------------------------
+function zurueck() { uhrPruefen(); nachrechnen(st, jetzt(), true); auftragPruefen(); anzeigen(); }
+function takt() {
+  if (document.hidden) return;                    // Hintergrund zählt als Abwesenheit
+  aufholen();
+  auftragPruefen();
+  if (Date.now() - letztesSpeichern > 300000) speichern();
+  anzeigen();
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { aufholen(); speichern(); }
+  else { const s = laden(); if (s && s.nummer > st.nummer) st = s; zurueck(); speichern(); }
+});
+addEventListener("pagehide", () => { if (!document.hidden) speichern(); });
+addEventListener("storage", e => {                // zweites Fenster: neueren Stand übernehmen
+  if (e.key !== V + "a" && e.key !== V + "b") return;
+  const s = laden(); if (s && s.nummer > st.nummer) { st = s; anzeigen(); }
+});
+zurueck(); speichern(); setInterval(takt, 1000); requestAnimationFrame(bild);
+if (ablage && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+if (ablage && location.protocol === "https:" && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
