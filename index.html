@@ -72,7 +72,7 @@ const NAMEN = {
 
   futter: "Gammel",                             // 🟦 GEGENSTAND
   verband: "Klebeband",                         // 🟦 heilt Wunden
-  plaetze: ["Haudrauf", "Davorhalta", "Krempel"], // 🟦 Waffe, Panzer, Krempel
+  plaetze: ["Haudrauf", "Davorhalta", "Krempel", "Koppschutz", "Treta"], // 🟦 Waffe, Panzer, Krempel, Kopf, Beine
   dinge: [                                      // 🟦 je 4 pro Platz, von mies nach gut
     "Krummes Rohr",                             // 🟦 Waffe 1
     "Nagelkeule",                               // 🟦 Waffe 2
@@ -86,6 +86,14 @@ const NAMEN = {
     "Fette Tasche",                             // 🟦 Krempel 2
     "Krachtröte",                               // 🟦 Krempel 3
     "Flickzeug",                                // 🟦 Krempel 4
+    "Blecheima",      // 🟦 Kopf 1
+    "Bratpfanne",     // 🟦 Kopf 2
+    "Stachelhaube",   // 🟦 Kopf 3
+    "Kesselhelm",     // 🟦 Kopf 4
+    "Latschn",        // 🟦 Beine 1
+    "Nagelstiefl",    // 🟦 Beine 2
+    "Eisntreta",      // 🟦 Beine 3
+    "Dampfstampfa",   // 🟦 Beine 4
   ],
 
   wunden: ["Heile", "Kratza", "Loch im Blech", "Halb Matsch"], // 🟨 WERT, Wunden 0 bis 3
@@ -96,6 +104,17 @@ const NAMEN = {
   seltenheit: ["Schrott", "Brauchbar", "Prächtig", "Legendär", "Relikt"],   // 🟦
   verdorben: "verdorben",                       // 🟦 stark, macht aber irre
   flickwerk: "Flickwerk",                       // 🟦 aus zwei Krempeln gebaut
+
+  // 🟨 TASCHE: Seiten und Felder. Kurz halten, die Felder sind schmal.
+  tasche: {
+    seiten: { ruest: "Ausrüstung", koerper: "Körper", psyche: "Psyche" },
+    plaetze: ["Waffe", "Schildhand", "Krempel", "Kopf", "Beine", "Farbe"],   // Reihenfolge wie plaetze, dazu Farbe
+    leer: "nix", heil: "heil", ab: "AB!", lahm: "geht nich", eigenes: "Eigenes",
+    anlegen: "Anlegen", ablegen: "Ablegen", angelegt: "Sitzt! Wackelt bloß.", dran: "Hat er dran.", unentdeckt: "Noch nich gefunden. Abenteuer bringen Zeug.",
+    fehltHier: " fehlt: bringt gerade nichts.", erstAb: "Geht erst, wenn das eigene Teil ab is.", allesDran: "Noch dran. Ersatz gibt's erst, wenn's ab is.", nieWieder: "Das eigene Teil kommt nie wieder.",
+    weg: "Er is unterwegs. Umbaun geht danach.", bericht: "Er is zurück! Bericht wartet.",
+    ruhig: "Ruhig. Ab 50 redet er wirr.", wirr: "Wirr: jede dritte Runde Unsinn. Ab 80 öfter.", irre: "Irre: jede zweite Runde Unsinn.", keineMacke: "Platz für noch 'ne Macke",
+  },
 
   // 🟨 KÖRPERTEILE: links und rechts wie im Bild. Dazu je 5 Ersatzteile von mies bis Relikt.
   teile: ["Auge links", "Auge rechts", "Arm links", "Arm rechts", "Bein links", "Bein rechts", "Kiefer", "Schädel"],
@@ -159,10 +178,10 @@ const NAMEN = {
     futter:  "Futter. Gibt es beim Klauen und auf Touren.",
     schrott: "Baumaterial für Werkstatt und Schrein. Gibt es auf Touren.",
     verband: "Heilt eine leichte Wunde.",
-    schwer:  "Ein Körperteil ist ab. Heilt nie, nur Ersatz aus der Werkstatt hilft. Zu viele davon: tot.",
+    schwer:  "Ein Körperteil ist ab. Heilt nie, nur Ersatz hilft: „Ausrüstung“, dann „Körper“. Zu viele davon: tot.",
     leicht:  "Kratzer und Löcher. Klebeband oder Pennen heilt sie. Bei 3 bleibt er daheim.",
     xp:      "Erfahrung. Voll? Dann wartet das Rangduell um die nächste Stufe.",
-    macken:  "Bleibende Eigenheiten, gut oder schlecht. Der Schrein nimmt sie weg.",
+    macken:  "Bleibende Eigenheiten, gut oder schlecht. Antippen zeigt sie. Der Schrein nimmt sie weg.",
     wahn:    "Wächst durch Narben, verlorene Körperteile, Macken und verdorbenes Zeug. Ab 50 redet er wirr, ab 80 öfter. Antippen zeigt, woher es kommt.",
   },
   kosten: { fuettern: "1 Gammel, füllt Wampe", raufen: "macht Bock, kostet Saft", schlafen: "füllt Saft, heilt", raus: "Beute, XP, Gefahr", wecken: "Schluss mit Pennen", zurueck: "bricht die Tour ab", grab: "neu anfangen" },
@@ -179,7 +198,7 @@ const NAMEN = {
     "Beute! Gammel, Schrott und 'ne Nagelkeule. Anlegen geht sonst unten bei „Zeug“.",
     "Hand voll, Kopf leer. Jetzt auf den Müllberg. Da gibt's mehr. Und Kloppe.",
     "Er kloppt sich. Echte Touren dauern 30 Minuten bis 8 Stunden und laufn weita, wenn du weg bist.",
-    "Sieg! Aba: ARM AB. Das is 'ne schwere Wunde. Rot heißt Gefahr. Bei dreien is er tot. Ersatz gibt es unten in der „Werkstatt“.",
+    "Sieg! Aba: ARM AB. Das is 'ne schwere Wunde. Rot heißt Gefahr. Bei dreien is er tot. Ersatz gibt es später unter „Ausrüstung“, „Körper“.",
     "Hakenhand. Schraub fest, passt schon. Schrott macht heile. Jetzt fühlt er sich unbesiegbar.",
     "Da steht DA OFNKAISER. {name} will seinen Thron. Er is Stufe 1. Ganz schlechte Idee. Los!",
     "Platt. Hat ein paar Minuten gelebt. War laut. So is die Welt hier: Jeder stirbt mal.",
@@ -219,7 +238,7 @@ const NAMEN = {
     ["Pottfresser gefressen", "Pottfresser besiegt"], ["Gelbhelm hat kein Gelb mehr", "Gelbhelm-Hauptmann besiegt"], ["Schlammboss versaufen", "Schlammboss besiegt"], ["Alle gesehn", "Alle 15 Gegner besiegt"], ["Gegen die Wahrscheinlichkeit", "Sieg bei unter 40 % Siegchance"],
     ["Ohne Waffe gehaun", "Sieg ohne Waffe"], ["Mit Legendär", "Sieg mit legendärer Waffe"], ["Panzer hält", "10 Siege mit Panzer"], ["Alles angezogen", "Sieg mit Waffe, Panzer und Krempel"], ["Wiederholungstäter", "Einen Gegner 10-mal besiegt"],
     ["Erstes Gammel", "1 Gammel erbeutet"], ["Fresse voll", "100 Gammel erbeutet"], ["Gammelberg", "1.000 Gammel erbeutet"], ["Schrottkönig", "1.000 Schrott erbeutet"], ["Erste Beute", "1 Gegenstand gefunden"],
-    ["Sammla", "10 verschiedene Gegenstände"], ["Alles hat er", "Alle 12 Gegenstände"], ["Zu viel Zeug", "5 Doppelte gefunden"], ["Drei gleiche", "3 gleiche besessen"], ["Presse lebt", "Zum ersten Mal verschmolzen"],
+    ["Sammla", "10 verschiedene Gegenstände"], ["Alles hat er", "Alle 20 Gegenstände"], ["Zu viel Zeug", "5 Doppelte gefunden"], ["Drei gleiche", "3 gleiche besessen"], ["Presse lebt", "Zum ersten Mal verschmolzen"],
     ["Legendär im Sack", "Legendärer Gegenstand"], ["Relikt!", "Relikt oder Reliktkern gefunden"], ["Nix gefunden", "10 Touren ohne Fund"], ["Fund im Fund", "2 Funde an einem Tag"], ["Klebeband-Mafia", "50 Klebeband erbeutet"],
     ["Geht auch ohne", "10 Wunden im Schlaf geheilt"], ["Kleinkram-Millionär", "5.000 Gammel erbeutet"], ["Ausverkauft", "Den letzten Schrott ausgegeben"], ["Sammelwahn", "100 Gegenstände gefunden"], ["Schatzsucher", "Körperteil aus Reliktkern gebaut"],
     ["Erste Wampe", "Wampe auf 100"], ["Vollgefressen", "10-mal an einem Tag gemampft"], ["Pennt wie n Stein", "6 Stunden am Stück gepennt"], ["Kein Schlaf für dich", "24 Stunden wach"], ["Hoch da!", "10-mal geweckt"],
@@ -419,6 +438,41 @@ const GRAFIK = {
   .bericht { list-style: none; padding: 0; font-size: 18px; }
   .bericht li { border-bottom: 1px solid var(--kante); padding: 4px 0; }
 
+  /* Tasche: festes Format 23 x 28 em = 368 x 448 Punkte wie das Gerät, wächst als Ganzes mit. Nichts scrollt. */
+  body:has(#tasche[open]) { overflow: hidden; }
+  #tasche { width: 23em; height: 28em; max-width: none; max-height: none; padding: 0; overflow: hidden; border-width: .125em; background: #0d0a08; font-size: min(calc(100vw / 23), calc(100dvh / 28), 24px); line-height: 1.2; }
+  #tasche[open] { display: flex; flex-direction: column; } #tasche > * { flex: none; } #tasche > #tInhalt { flex: 1 1 0; }
+  #tasche p, #tasche h3 { margin: 0; } #tasche small { font-size: .875em; line-height: 1.15; color: var(--matt); }
+  #tasche button { min-height: 0; padding: .25em; border-width: .125em; line-height: 1.15; min-width: 0; }
+  #tasche header { position: relative; height: 2.9em; text-align: center; background: #24100b; border-bottom: .125em solid var(--blut); }
+  #tasche header h2 { font-size: 1.3em; line-height: 2.1; margin: 0; padding: 0; border: 0; outline: 0; white-space: nowrap; }
+  #tasche header button { position: absolute; top: 0; right: 0; width: 1.95em; height: 1.85em; font-size: 1.5em; padding: 0; background: none; border: 0; font-weight: 700; } #tasche #tZurueck { left: 0; right: auto; }
+  #tRuf { height: 1.7em; font-size: .875em; line-height: 1.7; text-align: center; color: var(--matt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #14100e; }
+  #tInhalt { padding: .4em; display: flex; flex-direction: column; min-height: 0; }
+  #tReiter { display: flex; gap: .3em; padding: 0 .4em .4em; } #tasche #tReiter button { flex: 1 1 0; height: 2.8em; border-bottom: .25em solid var(--f); }
+  #tReiter button[aria-pressed="true"] { background: #3a2a1c; color: #fff; font-weight: 700; } #tReiter button[aria-pressed="false"] { color: var(--matt); }
+  .symbol, .tFigur { image-rendering: pixelated; border: 0; outline: 0; aspect-ratio: auto; }
+  .tFelder { flex: 1 1 0; display: flex; gap: .4em; min-height: 0; }
+  .spalte { flex: none; width: 6.4em; display: flex; flex-direction: column; gap: .4em; }
+  .mitte { flex: 1 1 0; min-width: 0; align-self: center; text-align: center; } .mitte .tFigur { width: 8.25em; height: 11em; margin: 0 auto .5em; } .t4 .mitte .tFigur { height: 11.875em; } #tasche .mitte p { line-height: 1.4; }
+  .matt { color: var(--matt); } .mitte .matt { font-size: .875em; }
+  #tasche .feld { flex: 1 1 0; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; border-color: var(--f, #3a322b); background: linear-gradient(#211b17, #120f0d); }
+  .feld .symbol { width: 3.4em; height: 3.4em; } .t4 .feld .symbol { width: 1.9em; height: 1.9em; } .feld b { line-height: 1.35; font-size: .875em; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #tasche .feld.ab { border-color: var(--rot); background: #2a0f0a; } .feld.ab b { color: var(--rot); }
+  .leer { display: block; width: 2em; height: 2em; border: .125em dashed #51473e; }
+  .raster { flex: none; display: flex; flex-wrap: wrap; align-content: flex-start; gap: .4em; height: 12.2em; }
+  #tasche .kachel { width: 7.03em; height: 5.9em; display: flex; flex-direction: column; align-items: center; justify-content: center; border-color: #3a322b; border-bottom: .25em solid var(--f, #3a322b); }
+  .kachel .symbol { width: 2.9em; height: 2.9em; } .kachel b { line-height: 1.3; font-size: .875em; font-weight: 600; white-space: nowrap; } #tasche .kachel small { white-space: nowrap; font-size: .875em; }
+  #tasche .kachel[aria-pressed="true"] { border-color: var(--senf); border-bottom-color: var(--f, var(--senf)); background: #33230d; }
+  .fragezeichen { font: 700 2.2em/1.3 var(--laut); color: var(--matt); } .kachel.ab .fragezeichen { color: var(--rot); }
+  #tasche .detail { flex: 1 1 0; margin: .4em 0; overflow: hidden; font-size: .9375em; line-height: 1.28; } #tasche .detail h3 { font: 700 1.2em/1.25 var(--laut); color: var(--knochen); padding: 0; border: 0; }
+  .tKnoepfe { flex: none; height: 3.3em; display: flex; gap: .4em; } .tKnoepfe button { flex: 1 1 0; } #tasche .tKnoepfe .pfeil { flex: 0 0 2.6em; } .tKnoepfe b, .tKnoepfe small { display: block; } .pfeil { font-size: 1.3em; }
+  #tasche .haupt small { color: inherit; } #tasche .tKnoepfe .f-geist { border-color: var(--geist); } #tasche .tKnoepfe button:disabled { border-color: #40372f; }
+  .psyche { flex: 1 1 0; display: flex; flex-direction: column; justify-content: space-between; font-size: .9375em; } .psyche h3 { font: 700 1.25em/1.2 var(--laut); color: var(--wahn); }
+  .quelle { display: flex; padding: .22em 0; border-bottom: 1px solid #2b2420; } .quelle span:first-child { flex: 1 1 0; } .quelle b, .quelle .matt { width: 4em; text-align: right; }
+  #tasche .macke { display: block; width: 100%; height: 3.3em; text-align: left; border-left: .35em solid var(--wahn); padding: .2em .6em; } .macke b, .macke small { display: block; }
+  .keineMacke { height: 3.3em; line-height: 3em; text-align: center; border: .125em dashed #51473e; color: var(--matt); }
+
   .duellknopf { font-family: var(--laut); font-size: 26px; line-height: 1; min-height: 54px; }
   #kampf { padding: 12px; background: #0d0a08; }
   #kampf[open] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -496,7 +550,7 @@ const GRAFIK = {
     <div id="werte"></div>
     <h3>Schaden</h3>
     <div class="vorrat f-rot"><svg class="ico" aria-hidden="true"><use href="#i-wunde"/></svg><span>Leichte Wunden</span><b id="wunde"></b></div>
-    <div class="vorrat f-rot"><svg class="ico" aria-hidden="true"><use href="#i-tod"/></svg><span>Schwere Wunden</span><b id="schwer"></b></div>
+    <div class="vorrat f-rot tippbar" id="schwerZeile" role="button" tabindex="0"><svg class="ico" aria-hidden="true"><use href="#i-tod"/></svg><span>Schwere Wunden</span><b id="schwer"></b></div>
     <div class="vorrat f-knochen" id="narbenZeile" hidden><svg class="ico" aria-hidden="true"><use href="#i-tod"/></svg><span>Narben</span><b id="narben"></b></div>
     <div class="vorrat f-wahn tippbar" id="mackenZeile" role="button" tabindex="0" hidden><svg class="ico" aria-hidden="true"><use href="#i-macken"/></svg><span>Macken</span><b id="macken"></b></div>
     <div class="vorrat f-wahn tippbar" id="wahnZeile" role="button" tabindex="0" hidden><svg class="ico" aria-hidden="true"><use href="#i-macken"/></svg><span>Wahnsinn</span><b id="wahn"></b></div>
@@ -505,7 +559,7 @@ const GRAFIK = {
     <div class="vorrat f-gruen"><svg class="ico" aria-hidden="true"><use href="#i-band"/></svg><span id="verbandName"></span><b id="verband"></b></div>
     <div class="vorrat f-eisen"><svg class="ico" aria-hidden="true"><use href="#i-schrott"/></svg><span id="schrottName"></span><b id="schrott"></b></div>
     <div class="vorrat f-senf"><svg class="ico" aria-hidden="true"><use href="#i-xp"/></svg><span>XP</span><b id="xpZahl"></b></div>
-    <div class="reihe" style="margin-top:10px"><button id="kFlicken" class="f-gruen"></button><button id="kZeug" class="f-knochen">Zeug</button>
+    <div class="reihe" style="margin-top:10px"><button id="kFlicken" class="f-gruen"></button><button id="kZeug" class="f-knochen">Ausrüstung</button>
       <button id="kWerkstatt" class="f-eisen">Werkstatt</button><button id="kSchrein" class="f-geist">Schrein</button>
       <button id="kErfolge" class="f-senf">Erfolge</button><button id="kChronik">Chronik</button></div>
     <button id="kWas" style="width:100%;margin-top:8px">Was is was? Wofür?</button>
@@ -526,6 +580,12 @@ const GRAFIK = {
 </aside>
 
 <dialog id="dlg" aria-labelledby="dlgTitel"><h2 id="dlgTitel"></h2><div id="dlgInhalt"></div><div class="stapel" id="dlgTasten"></div></dialog>
+<dialog id="tasche" aria-labelledby="tTitel">
+  <header><button id="tZurueck" aria-label="Zurück" hidden>‹</button><h2 id="tTitel" tabindex="-1"></h2><button id="tZu" aria-label="Schließen">×</button></header>
+  <p id="tRuf" role="status"></p>
+  <div id="tInhalt"></div>
+  <nav id="tReiter" aria-label="Bereiche"></nav>
+</dialog>
 <dialog id="kampf" aria-labelledby="bossName">
   <div class="balken">
     <div><span id="ichName"></span><div class="messer"><i id="ichLp"></i></div></div>
@@ -542,7 +602,7 @@ const GRAFIK = {
 
 <script>
 "use strict";
-const APP_VERSION = "0.7.0";
+const APP_VERSION = "0.8.0";
 
 // <REGELN> ------------------------------------------------------------
 // Grundregeln wie spiel.h in der Firmware. Abenteuer, Wunden, Tod, Werkstatt, Macken und
@@ -568,7 +628,8 @@ const STAERKE = [0, 5, 10, 15, 20];       // Waffe: + Sieg, Panzer: - Gefahr, je
 const JE_SELTENHEIT = 2;                  // dazu je Seltenheit über Schrott
 const VERDORBEN_BONUS = 8;
 const KNOCHEN = 9, TASCHE = 10, TROETE = 11, FLICKZEUG = 12, FLICKWERK = 73;
-const PLAETZE = ["waffe", "panzer", "krempel"];
+const PLAETZE = ["waffe", "panzer", "krempel", "kopf", "beine"];
+const ARTEN = 20, ALTE_ARTEN = 12, RUEST_AB = 73;   // Arten 13 bis 20 (Kopf, Beine) liegen in s.ruest, Kennung 74 bis 113
 // Körperteile: 0/1 Auge links/rechts, 2/3 Arm, 4/5 Bein, 6 Kiefer, 7 Schädel (links = im Bild links).
 // Wert: 0 = heil, 1 = verloren, 2 bis 6 = Ersatz der Stufe 1 bis 5.
 const TEILE = 8, OHR = 8;                 // Narbe 0 bis 7 je Körperteil, 8 = Ohr
@@ -592,7 +653,7 @@ const grenze = (v, a, b) => v < a ? a : (v > b ? b : v);
 function neuesSpiel(jetzt, name = 0) {
   return { fraktion: 0, nummer: 0, zeit: jetzt, auftragEnde: 0, xp: 0, futter: 0,
            satt: 60, energie: 80, laune: 70, zustand: 100, krawall: 20, schlaeft: 0,
-           auftragArt: 0, wunde: 0, heilung: 0, narben: 0, verband: 0, waffe: 0, panzer: 0, krempel: 0,
+           auftragArt: 0, wunde: 0, heilung: 0, narben: 0, verband: 0, waffe: 0, panzer: 0, krempel: 0, kopf: 0, beine: 0, ruest: Array(40).fill(0),
            name, rang: 0, wut: 0, geburt: jetzt, eisen: 0, trank: 0, tot: 0, schrott: 0, kerne: 0, infektion: 0, rache: 0,
            glaube: GLAUBE_START, farbe: 0, koerper: Array(TEILE).fill(0), dinge: Array(60).fill(0), verdorben: Array(12).fill(0), flickwerk: [0, 0, 0], traits: [],
            z: Object.fromEntries(ZAEHLER.map(k => [k, 0])), stunden: Object.fromEntries(STUNDEN.map(k => [k, 0])),
@@ -615,16 +676,20 @@ function wahnsinn(s) {
   let n = 0; for (let i = 0; i < 9; i++) n += s.narben >>> i & 1;
   return Math.min(100, n * 8 + s.traits.length * 12 + verluste(s) * 8 + PLAETZE.filter(p => s[p] > 60 && s[p] < FLICKWERK).length * 10);
 }
-// Kennung eines Gegenstands: 1 bis 60 = (Art - 1) * 5 + Seltenheit, 61 bis 72 = verdorben, 73 = Flickwerk
-const kennung = (art, r) => (art - 1) * 5 + r;
+// Kennung eines Gegenstands: 1 bis 60 = (Art - 1) * 5 + Seltenheit, 61 bis 72 = verdorben, 73 = Flickwerk, 74 bis 113 = Kopf und Beine
+const kennung = (art, r) => art > ALTE_ARTEN ? RUEST_AB + (art - ALTE_ARTEN - 1) * 5 + r : (art - 1) * 5 + r;
+const fach = v => v > RUEST_AB ? ["ruest", v - RUEST_AB - 1] : ["dinge", v - 1];   // Liste und Stelle, nicht für 61 bis 73
+const anzahl = (s, v) => { const [f, i] = fach(v); return s[f][i]; };
+const dazu = (s, v, n) => { const [f, i] = fach(v); s[f][i] += n; };
 function ding(s, v) {
   if (!v) return null;
   if (v === FLICKWERK) return { art: s.flickwerk[0], zwei: s.flickwerk[1], r: s.flickwerk[2], platz: 2, verdorben: false };
+  if (v > RUEST_AB) { const i = v - RUEST_AB - 1, art = ALTE_ARTEN + 1 + Math.trunc(i / 5); return { art, zwei: 0, r: i % 5 + 1, platz: Math.trunc((art - 1) / 4), verdorben: false }; }
   const verdorben = v > 60, art = verdorben ? v - 60 : Math.trunc((v - 1) / 5) + 1;
   return { art, zwei: 0, r: verdorben ? s.verdorben[art - 1] : (v - 1) % 5 + 1, platz: Math.trunc((art - 1) / 4), verdorben };
 }
-const besitzt = (s, v) => v === FLICKWERK ? s.flickwerk[2] > 0 : v > 60 ? s.verdorben[v - 61] > 0 : s.dinge[v - 1] > 0;
-const artenZahl = s => { let n = 0; for (let a = 0; a < 12; a++) if (s.verdorben[a] || s.dinge.slice(a * 5, a * 5 + 5).some(Boolean) || s.flickwerk[0] === a + 1 || s.flickwerk[1] === a + 1) n++; return n; };
+const besitzt = (s, v) => v > RUEST_AB ? anzahl(s, v) > 0 : v === FLICKWERK ? s.flickwerk[2] > 0 : v > 60 ? s.verdorben[v - 61] > 0 : s.dinge[v - 1] > 0;
+const artenZahl = s => { let n = 0; for (let a = 0; a < 12; a++) if (s.verdorben[a] || s.dinge.slice(a * 5, a * 5 + 5).some(Boolean) || s.flickwerk[0] === a + 1 || s.flickwerk[1] === a + 1) n++; for (let a = 0; a < 8; a++) if (s.ruest.slice(a * 5, a * 5 + 5).some(Boolean)) n++; return n; };
 function dingBonus(d) { return d ? STAERKE[(d.art - 1) % 4 + 1] + (d.r - 1) * JE_SELTENHEIT + (d.verdorben ? VERDORBEN_BONUS : 0) : 0; }
 function krempel(s, art) {                // Seltenheit des getragenen Krempels dieser Art, sonst 0
   const d = ding(s, s.krempel);
@@ -735,8 +800,11 @@ function sammelnFertig(s, jetzt, zufall) {   // zufall: 1 bis 2
   s.zustand = grenze(s.zustand - 3, 0, 100);
   return true;
 }
+// Koppschutz: Anteil schwerer Wunden sinkt. Treta: Touren werden kürzer. Beides wirkt nur, wenn das Körperteil dran ist (Ersatz zählt).
+const kopfSchutz = s => s.koerper[7] === 1 ? 0 : Math.round(dingBonus(ding(s, s.kopf)) / 2);
+const beinTempo = s => s.koerper[4] === 1 || s.koerper[5] === 1 ? 0 : Math.round(dingBonus(ding(s, s.beine)) / 2);
 // Jedes fehlende Bein und ein schiefer Fuß machen Touren 20 % länger
-const langsam = s => 1.2 ** ((s.koerper[4] === 1) + (s.koerper[5] === 1) + hat(s, TRAIT.FUSS)) * (bemalt(s, ROT) ? 0.85 : 1);
+const langsam = s => 1.2 ** ((s.koerper[4] === 1) + (s.koerper[5] === 1) + hat(s, TRAIT.FUSS)) * (bemalt(s, ROT) ? 0.85 : 1) * (1 - beinTempo(s) / 100);
 const auftragDauer = (s, art) => Math.trunc((art ? ABENTEUER[art].min * 60 * langsam(s) : SAMMELN_SEKUNDEN) / ZEITRAFFER) || 1;
 const saftNoetig = (s, art) => Math.max(ABENTEUER[art].saft, hat(s, TRAIT.PFLEGE) ? 50 : 0);
 const saftKosten = (s, art) => Math.trunc(ABENTEUER[art].kosten * (hat(s, TRAIT.KNOCHEN) ? 1.2 : 1));
@@ -763,7 +831,7 @@ function chancen(s, art) {
     + (hat(s, TRAIT.MUTIG) ? 10 : 0) - (hat(s, TRAIT.ANGST) ? 10 : 0) - (hat(s, TRAIT.PARANOID) && !s.verband ? 10 : 0);
   const gefahr = a.gefahr - n * 3 - dingBonus(panzer) - bonus + s.wunde * 10 + augen * 5 - (bemalt(s, SCHWARZ) ? 5 : 0)
     + (hat(s, TRAIT.BRUMM) ? 10 : 0) + (hat(s, TRAIT.MUTIG) ? 10 : 0) - (hat(s, TRAIT.KNOCHEN) ? 10 : 0);
-  const c = { sieg: grenze(sieg, 20, 95), gefahr: grenze(gefahr, 5, 90), schwer: a.schwer + s.wunde * 5 - (bemalt(s, LILA) ? 10 : 0) };
+  const c = { sieg: grenze(sieg, 20, 95), gefahr: grenze(gefahr, 5, 90), schwer: Math.max(3, a.schwer + s.wunde * 5 - (bemalt(s, LILA) ? 10 : 0) - kopfSchutz(s)) };
   c.verlust = Math.round((c.sieg * c.gefahr + (100 - c.sieg) * Math.min(100, c.gefahr + 20)) * c.schwer / 10000);   // Gesamtchance
   return c;
 }
@@ -799,16 +867,16 @@ function abenteuerFertig(s, jetzt, saat) {
   b.schrott = a.schrott[0] + wurf(a.schrott[1] - a.schrott[0] + 1);
   b.schrott = Math.trunc(b.schrott * (b.sieg ? b.rache ? 2 : 1 : 1 / 3) * beute + 1e-9);
   if (b.sieg && wurf(100) < a.fund + gluck + (k ? 10 + k * 5 : 0)) {
-    const typ = wurf(3) * 4 + a.von + wurf(a.bis - a.von + 1), w = wurf(100);
+    const typ = wurf(5) * 4 + a.von + wurf(a.bis - a.von + 1), w = wurf(100);
     const r = w < 1 + n ? 4 : w < 7 + n * 3 ? 3 : w < 29 + n * 6 ? 2 : 1;
-    if (art > 1 && wurf(100) < 8) {
+    if (art > 1 && wurf(100) < 8 && typ <= ALTE_ARTEN) {
       b.ding = 60 + typ; b.doppelt = s.verdorben[typ - 1] > 0;
       s.verdorben[typ - 1] = Math.max(s.verdorben[typ - 1], r);
-    } else { b.ding = kennung(typ, r); b.doppelt = s.dinge[b.ding - 1] > 0; s.dinge[b.ding - 1]++; }
+    } else { b.ding = kennung(typ, r); b.doppelt = besitzt(s, b.ding); dazu(s, b.ding, 1); }
   }
   if (b.sieg && art === 3 && wurf(100) < 4) {      // Boss-Relikt: Gegenstand oder Kern für ein Körperteil
     if (wurf(2)) { b.kern = 1; s.kerne++; z.kern++; }
-    else { const typ = wurf(12) + 1; b.ding = kennung(typ, 5); b.doppelt = s.dinge[b.ding - 1] > 0; s.dinge[b.ding - 1]++; }
+    else { const typ = wurf(ARTEN) + 1; b.ding = kennung(typ, 5); b.doppelt = besitzt(s, b.ding); dazu(s, b.ding, 1); }
   }
   if (wurf(100) < a.verband) b.verband = 1;
 
@@ -879,7 +947,7 @@ function flicken(s) {
   return "OK";
 }
 function anlegen(s, v) {                  // nochmal antippen = ablegen
-  if (s.auftragEnde || s.tot || !(v >= 1 && v <= FLICKWERK) || !besitzt(s, v)) return "GEHT_NICHT";
+  if (s.auftragEnde || s.tot || !(v >= 1 && v <= kennung(ARTEN, 5)) || !besitzt(s, v)) return "GEHT_NICHT";
   const platz = PLAETZE[ding(s, v).platz];
   s[platz] = s[platz] === v ? 0 : v;
   return "OK";
@@ -908,11 +976,12 @@ function bemalen(s, f) {
 }
 const fusionPreis = r => r * 5;
 function verschmelzen(s, v) {             // 3 gleiche werden 1 der nächsten Seltenheit, bis Legendär
-  const r = (v - 1) % 5 + 1;
-  if (!(v >= 1 && v <= 60) || r > 3 || s.dinge[v - 1] < 3) return "GEHT_NICHT";
+  if (!(v >= 1 && v <= 60 || v > RUEST_AB && v <= kennung(ARTEN, 5))) return "GEHT_NICHT";
+  const r = ding(s, v).r;
+  if (r > 3 || anzahl(s, v) < 3) return "GEHT_NICHT";
   const e = zahlen(s, fusionPreis(r)); if (e !== "OK") return e;
-  s.dinge[v - 1] -= 3; s.dinge[v]++; s.z.fusion++;
-  for (const p of PLAETZE) if (s[p] === v && !s.dinge[v - 1]) s[p] = v + 1;
+  dazu(s, v, -3); dazu(s, v + 1, 1); s.z.fusion++;
+  for (const p of PLAETZE) if (s[p] === v && !anzahl(s, v)) s[p] = v + 1;
   return "OK";
 }
 function flickwerkBauen(s, a, b, r) {     // zwei verschiedene Krempel gleicher Seltenheit, beide Wirkungen
@@ -1007,7 +1076,7 @@ function duellEnde(s, k) {                // null, wenn das Duell nicht mehr zum
 }
 
 // Bedingungen der Erfolge, gleiche Reihenfolge wie NAMEN.erfolge. b = Tour-Ergebnis (oder leer), u = {stunde, offline, test}
-const tage = s => (s.zeit - s.geburt) / 86400, selten = (s, r) => s.dinge.some((n, i) => n && i % 5 + 1 === r) || s.verdorben.includes(r);
+const tage = s => (s.zeit - s.geburt) / 86400, selten = (s, r) => [...s.dinge, ...s.ruest].some((n, i) => n && i % 5 + 1 === r) || s.verdorben.includes(r);
 const legendaer = s => selten(s, 4), narbe = (s, i) => !!(s.narben >>> i & 1), rang = s => s.rang;
 const ERFOLG = [
   s => s.z.siege >= 1, s => s.z.siege >= 10, s => s.z.siege >= 100, s => s.z.siege >= 500, s => s.z.siege >= 1000,
@@ -1017,7 +1086,7 @@ const ERFOLG = [
   (s, b) => b.sieg && !b.waffe, (s, b) => b.sieg && b.waffe && b.waffe.r === 4, s => s.z.panzersiege >= 10, (s, b) => b.sieg && b.alle, s => s.gegner.some(n => n >= 10),
   // Beute
   s => s.z.gammel >= 1, s => s.z.gammel >= 100, s => s.z.gammel >= 1000, s => s.z.schrott >= 1000, s => s.z.funde >= 1,
-  s => artenZahl(s) >= 10, s => artenZahl(s) === 12, s => s.z.doppelt >= 5, s => s.dinge.some(n => n >= 3), s => s.z.fusion >= 1,
+  s => artenZahl(s) >= 10, s => artenZahl(s) === ARTEN, s => s.z.doppelt >= 5, s => [...s.dinge, ...s.ruest].some(n => n >= 3), s => s.z.fusion >= 1,
   legendaer, s => selten(s, 5) || s.z.kern > 0, s => s.z.ohneFund >= 10, s => s.z.heuteFund >= 2, s => s.z.band >= 50,
   s => s.z.schlafgeheilt >= 10, s => s.z.gammel >= 5000, s => s.z.bodenlos > 0, s => s.z.funde >= 100, s => s.koerper.includes(6),
   // Leben
@@ -1049,8 +1118,8 @@ function erfolgePruefen(s, b, u) {
 // </REGELN>
 
 // <FORMAT> ------------------------------------------------------------
-// Spielstand-Datei, Version 5 (liest auch Version 1 bis 4). Beschreibung: SPIELSTAND.md
-const FORMAT = "krawallgotchi", FORMAT_VERSION = 5;
+// Spielstand-Datei, Version 6 (liest auch Version 1 bis 5). Beschreibung: SPIELSTAND.md
+const FORMAT = "krawallgotchi", FORMAT_VERSION = 6;
 const FELDER_V1 = ["version", "fraktion", "nummer", "zeit", "auftragRest", "xp", "futter",
                 "satt", "energie", "laune", "zustand", "krawall", "schlaeft"];
 const FELDER_V2 = [...FELDER_V1, "auftragArt", "wunde", "heilung", "narben", "verband", "besitz", "waffe", "panzer", "krempel"];
@@ -1058,16 +1127,17 @@ const EINFACH_V3 = ["name", "geburt", "eisen", "trank", "tot", "schrott", "kerne
 const LISTEN = ["koerper", "dinge", "verdorben", "flickwerk", "traits", "z", "stunden", "gegner", "erfolge", "chronik", "ahnen"];
 const FELDER_V3 = [...FELDER_V2.filter(f => f !== "besitz"), ...EINFACH_V3, "infektion", ...LISTEN];
 const FELDER_V4 = [...FELDER_V3, "glaube", "farbe"];
-const FELDER = [...FELDER_V4, "rang", "wut"];
+const FELDER_V5 = [...FELDER_V4, "rang", "wut"];
+const FELDER = [...FELDER_V5, "kopf", "beine", "ruest"];
 const VIEL = 4294967295, REST_MAX = 60000, EINTRAG = 8, GRAB = 34;
 const OBERGRENZE = { version: 1e6, fraktion: 2, nummer: VIEL, zeit: VIEL, auftragRest: 28800,
                      xp: VIEL, futter: VIEL, satt: 10000, energie: 10000, laune: 10000, zustand: 10000, krawall: 10000, schlaeft: 1,
                      auftragArt: 3, wunde: 3, heilung: HEILEN_H * 100, narben: 7, verband: VIEL, besitz: 4095, waffe: 4, panzer: 8, krempel: 12 };
-const OBERGRENZE_V3 = { ...OBERGRENZE, auftragRest: REST_MAX, narben: 511, waffe: 72, panzer: 72, krempel: FLICKWERK,
+const OBERGRENZE_V3 = { ...OBERGRENZE, auftragRest: REST_MAX, narben: 511, waffe: 72, panzer: 72, krempel: FLICKWERK, kopf: 113, beine: 113,
                      name: 1e6, geburt: VIEL, eisen: 1, trank: 2, tot: 1, schrott: VIEL, kerne: VIEL, rache: 15, infektion: INFEKTION_H * 100, glaube: 10000, farbe: 5, rang: 5, wut: 5 };
-const LISTE = { koerper: [TEILE, 6], dinge: [60, VIEL], verdorben: [12, 5], flickwerk: [3, 12], traits: [-2, 18], z: [ZAEHLER.length, VIEL],   // Länge (minus = höchstens), Höchstwert
+const LISTE = { koerper: [TEILE, 6], dinge: [60, VIEL], ruest: [40, VIEL], verdorben: [12, 5], flickwerk: [3, 12], traits: [-2, 18], z: [ZAEHLER.length, VIEL],   // Länge (minus = höchstens), Höchstwert
                 stunden: [STUNDEN.length, VIEL], gegner: [15, VIEL], erfolge: [4, 67108863], chronik: [-30 * EINTRAG, VIEL], ahnen: [-30 * GRAB, VIEL] };
-const felder = d => d.version === 1 ? FELDER_V1 : d.version === 2 ? FELDER_V2 : d.version === 3 ? FELDER_V3 : d.version === 4 ? FELDER_V4 : FELDER;
+const felder = d => d.version === 1 ? FELDER_V1 : d.version === 2 ? FELDER_V2 : d.version === 3 ? FELDER_V3 : d.version === 4 ? FELDER_V4 : d.version === 5 ? FELDER_V5 : FELDER;
 function pruefsumme(d) {   // FNV-1a, 32 Bit, über "feld=zahl;" in fester Reihenfolge, Listen mit Komma
   let h = 2166136261;
   for (const c of felder(d).map(f => f + "=" + d[f] + ";").join("")) {
@@ -1086,7 +1156,7 @@ function verpacken(s) {
   d.schlaeft = s.schlaeft ? 1 : 0;
   d.heilung = Math.round(s.heilung * 100);
   d.infektion = s.infektion ? Math.max(1, Math.round(s.infektion * 100)) : 0;
-  for (const f of ["koerper", "dinge", "verdorben", "flickwerk", "traits", "gegner", "erfolge"]) d[f] = [...s[f]];
+  for (const f of ["koerper", "dinge", "ruest", "verdorben", "flickwerk", "traits", "gegner", "erfolge"]) d[f] = [...s[f]];
   d.z = ZAEHLER.map(k => s.z[k]); d.stunden = STUNDEN.map(k => Math.round(s.stunden[k] * 100));
   d.chronik = s.chronik.flat(); d.ahnen = s.ahnen.flat();
   d.pruefsumme = pruefsumme(d);
@@ -1107,6 +1177,7 @@ function umwandeln(d) {
   }
   if (d.version === 3) d = { ...d, version: 4, glaube: GLAUBE_START * 100, farbe: 0 };
   if (d.version === 4) d = { ...d, version: 5, rang: stufe(d.xp, d.fraktion), wut: 0 };   // was da ist, gilt als erkämpft
+  if (d.version === 5) d = { ...d, version: 6, kopf: 0, beine: 0, ruest: Array(40).fill(0) };
   return d;
 }
 function auspacken(text) {
@@ -1133,14 +1204,14 @@ function auspacken(text) {
   const s = { auftragEnde: d.auftragRest ? d.zeit + d.auftragRest : 0, schlaeft: d.schlaeft, heilung: d.heilung / 100, infektion: d.infektion / 100 };
   for (const f of GLEICH) s[f] = d[f];
   for (const f of PROZENT) s[f] = d[f] / 100;
-  for (const f of ["koerper", "dinge", "verdorben", "flickwerk", "traits", "gegner", "erfolge"]) s[f] = [...d[f]];
+  for (const f of ["koerper", "dinge", "ruest", "verdorben", "flickwerk", "traits", "gegner", "erfolge"]) s[f] = [...d[f]];
   s.z = Object.fromEntries(ZAEHLER.map((k, i) => [k, d.z[i]]));
   s.stunden = Object.fromEntries(STUNDEN.map((k, i) => [k, d.stunden[i] / 100]));
   s.chronik = stuecke(d.chronik, EINTRAG); s.ahnen = stuecke(d.ahnen, GRAB);
   const [fa, fb, fr] = s.flickwerk;
   if (fr ? !(fa >= 9 && fa < fb && fr <= 5) : fa || fb) kaputt("flickwerk");
   if (s.traits.includes(0) || (s.traits.length === 2 && s.traits[0] === s.traits[1])) kaputt("traits");
-  if (s.chronik.some(e => e[1] < 1 || e[1] > 3 || e[2] > 4 || e[6] > 8 || e[7] > 72)) kaputt("chronik");
+  if (s.chronik.some(e => e[1] < 1 || e[1] > 3 || e[2] > 4 || e[6] > 8 || e[7] > 113)) kaputt("chronik");
   if (s.ahnen.some(a => a[1] > 5 || a[3] < 1 || a[3] > 3 || a[4] > 4 || a[7] < 1 || a[7] > 18)) kaputt("ahnen");
   if (s.tot && !s.ahnen.length) kaputt("tot");
   PLAETZE.forEach((p, i) => { if (s[p] && (!besitzt(s, s[p]) || ding(s, s[p]).platz !== i)) kaputt(p); });   // nur eigenes Zeug am richtigen Platz
@@ -1166,7 +1237,8 @@ const BAU = [
 const HAUT = [["#bf6f3a", "#8a4420", "#e09a5c"], ["#b5602c", "#7d3817", "#d98548"], ["#a5461e", "#6f2b12", "#cf6a30"],
               ["#96401d", "#612610", "#bf5d2a"], ["#84371a", "#54200e", "#ab5026"], ["#74301a", "#48190c", "#9c4722"]];   // Haut, Schatten, Licht: wird mit dem Alter dunkler
 const FARBEN = [null, "#dc2814", "#3f7fd0", "#f0b429", "#0a0605", "#8d4fc4"];
-// zeug: {waffe 1-4, panzer 5-8, krempel 9-12, narben, wunde, koerper, infektion, farbe 0-5, fort 0-1}. Jede Ebene kann durch ein Bild ersetzt werden.
+const bau = (n, fort) => { const B = {}, w = n < 5 ? (fort || 0) * 0.3 : 0; for (const k in BAU[n]) B[k] = BAU[n][k] + ((BAU[n + 1] || BAU[n])[k] - BAU[n][k]) * w; return B; };
+// zeug: {waffe 1-4, panzer 5-8, krempel 9-12, kopf 13-16, beine 17-20, narben, wunde, koerper, infektion, farbe 0-5, fort 0-1}. Jede Ebene kann durch ein Bild ersetzt werden.
 function kulisse(g, t, weg = 0) {                 // Smog, Mond, Fabrikruinen, Ketten, Asche. weg = Fahrt durchs Land
   ["#0c0706", "#120907", "#1a0c09", "#24100b", "#30150d"].forEach((f, i) => g.fillRect(0, [0, 70, 125, 170, 208][i], 368, [70, 55, 45, 38, 54][i], f));
   g.fillCircle(306, 50, 25, "#4a2417"); g.fillCircle(298, 44, 6, "#3a1b11"); g.fillCircle(314, 58, 4, "#3a1b11"); g.fillRect(262, 52, 90, 5, "#1a0c09");
@@ -1191,9 +1263,8 @@ function kulisse(g, t, weg = 0) {                 // Smog, Mond, Fabrikruinen, K
 }
 function figur(g, s, n, ms, akt, auftrag, zeug = {}) {
   const abenteuer = auftrag === "ABENTEUER", narbe = i => (zeug.narben || 0) >>> i & 1;
-  const ebene = (name, x, y, groesse, malen) => { if (!(g.bild && g.bild(name, x, y, groesse))) malen(); };
-  const B = {}, wuchs = n < 5 ? (zeug.fort || 0) * 0.3 : 0;
-  for (const k in BAU[n]) B[k] = BAU[n][k] + ((BAU[n + 1] || BAU[n])[k] - BAU[n][k]) * wuchs;
+  const ebene = (name, x, y, groesse, malen) => { if (g.nur) { if (g.nur === name) g.treffer(malen); } else if (!(g.bild && g.bild(name, x, y, groesse))) malen(); };
+  const B = bau(n, zeug.fort);
   const [haut, dunkel, hell] = HAUT[n], r = B.r, unten = 248;
   const t = ms / 1000, wild = s === "RAUFLUSTIG", pennt = s === "SCHLAEFT";
   let cx = 184, atem = Math.sin(t * (wild ? 9 : pennt ? 1.4 : 2.6)) * (wild ? 3 : 2);
@@ -1251,7 +1322,7 @@ function figur(g, s, n, ms, akt, auftrag, zeug = {}) {
   const stufenName = (art, k) => k === 1 ? null : "ersatz-" + art + "-" + (k - 1);
   const seitenName = seite => seite < 0 ? "links" : "rechts";
   // Mit eigenem Körperbild werden nur eigene Teile-Bilder darübergelegt, sonst greift die Zeichnung.
-  const teilEbene = (name, x, y, groesse, malen) => { if (!(g.bild && g.bild(name, x, y, groesse)) && !eigen) malen(); };
+  const teilEbene = (name, x, y, groesse, malen) => { if (g.nur) { if (g.nur === name) g.treffer(malen); } else if (g.xray) { g.hell = /stumpf|verlust/.test(name) ? "#ff6a4d" : "#e8eef2"; malen(); g.hell = ""; } else if (!(g.bild && g.bild(name, x, y, groesse)) && !eigen) malen(); };
 
   // Waffe: Griff liegt genau im Punkt (x, y), dx = Neigung nach außen, r wächst mit der Faust
   const waffeMalen = (x, y, r, dx, dick) => ebene("waffe-" + zeug.waffe, x, y, r * 2.4, () => {
@@ -1349,7 +1420,8 @@ function figur(g, s, n, ms, akt, auftrag, zeug = {}) {
   if (farbe) { for (const q of [-0.62, -0.4]) linie(cx + q * r, cy - r * 0.05, cx + (q - 0.1) * r, cy + r * 0.2, r * 0.13, farbe); linie(cx - r * 0.12, cy - r * 0.98, cx - r * 0.02, cy - r * 0.5, r * 0.17, farbe); }
 
   // Kopfschmuck
-  if (n === 0) { for (let i = -1; i <= 1; i++) linie(cx + i * 3, cy - r * 0.96, cx + i * 7 + Math.sin(t * 3) * 1.5, cy - r * 1.28, 2, dunkel); }   // drei Haare
+  if (zeug.kopf) { /* der Koppschutz sitzt an dieser Stelle, siehe unten */ }
+  else if (n === 0) { for (let i = -1; i <= 1; i++) linie(cx + i * 3, cy - r * 0.96, cx + i * 7 + Math.sin(t * 3) * 1.5, cy - r * 1.28, 2, dunkel); }   // drei Haare
   else if (n === 1) { g.fillRoundRect(cx - r * 0.8, cy - r * 1.06, r * 1.6, r * 0.3, 4, "#57422f"); for (const q of [-0.3, 0.3]) { g.fillCircle(cx + q * r, cy - r * 0.92, r * 0.2, F.stahl); g.fillCircle(cx + q * r, cy - r * 0.92, r * 0.12, F.schwarz); } }   // Kappe mit Schweißbrille
   else if (n === 2) { g.fillRoundRect(cx - r * 0.74, cy - r * 1.16, r * 1.48, r * 0.38, r * 0.14, F.stahl); g.fillTriangle(cx - r * 0.16, cy - r * 1.12, cx + r * 0.16, cy - r * 1.12, cx, cy - r * 1.45, F.senf); }
   else if (n === 3) { g.fillRoundRect(cx - r * 0.82, cy - r * 1.2, r * 1.64, r * 0.46, r * 0.2, F.stahl); g.fillRect(cx - r * 0.86, cy - r * 0.84, r * 1.72, r * 0.1, F.stahl2); for (const q of [-1, 1]) { g.fillTriangle(cx + q * r * 0.62, cy - r * 1.12, cx + q * r * 0.8, cy - r * 0.8, cx + q * r * 1.25, cy - r * 1.42, F.knochen); } }   // Hörnerhelm
@@ -1427,6 +1499,27 @@ function figur(g, s, n, ms, akt, auftrag, zeug = {}) {
     g.fillRoundRect(cx - r * 0.8, cy - r * 1.08, r * 1.6, r * 0.34, ks === 4 ? r * 0.17 : 5, f);
     for (let i = -2; i <= 2; i++) g.fillCircle(cx + i * r * 0.32, cy - r * 0.9, 3.5, ks === 6 ? F.relikt : ks === 5 ? F.senf : F.dunkel);
   });
+
+  // Koppschutz: Unterkante über den Brauen, damit das Gesicht frei bleibt
+  if (zeug.kopf) ebene("kopf-" + (zeug.kopf - 12), cx, cy - r * 1.05, r * 2.4, () => {
+    const p = zeug.kopf - 12, u = cy - r * 0.66, b = r * Math.max(B.sw, 0.9);
+    if (p === 1) { viereck(cx - b * 0.72, cx + b * 0.72, u - r * 0.72, cx - b * 0.98, cx + b * 0.98, u, F.stahl); g.fillRect(cx - b * 1.04, u - r * 0.1, b * 2.08, r * 0.13, F.stahl2); g.fillRect(cx - b * 0.72, u - r * 0.74, b * 1.44, r * 0.09, F.hell); linie(cx + b * 0.3, u - r * 0.62, cx + b * 0.42, u - r * 0.14, r * 0.06, F.rost); }
+    if (p === 2) { g.fillRoundRect(cx - b * 1.02, u - r * 0.5, b * 2.04, r * 0.52, r * 0.16, F.schwarz); g.fillRoundRect(cx - b * 0.94, u - r * 0.44, b * 1.88, r * 0.34, r * 0.12, F.stahl2); linie(cx + b * 0.95, u - r * 0.34, cx + b * 1.75, u - r * 0.62, r * 0.17, "#6d4526"); g.fillCircle(cx + b * 1.68, u - r * 0.6, r * 0.05, F.schwarz); }
+    if (p === 3) { g.fillRoundRect(cx - b, u - r * 0.58, b * 2, r * 0.6, r * 0.3, F.stahl); g.fillRect(cx - b * 1.05, u - r * 0.1, b * 2.1, r * 0.14, F.stahl2); for (const q of [-0.7, 0, 0.7]) g.fillTriangle(cx + q * b - r * 0.15, u - r * (q ? 0.42 : 0.54), cx + q * b + r * 0.15, u - r * (q ? 0.42 : 0.54), cx + q * b * 1.25, u - r * (q ? 0.92 : 1.1), F.knochen); }
+    if (p === 4) { g.fillRoundRect(cx - b * 1.04, u - r * 0.66, b * 2.08, r * 0.7, r * 0.26, F.stahl2); g.fillRect(cx - b * 1.08, u - r * 0.14, b * 2.16, r * 0.18, F.senf); g.fillRect(cx + b * 0.3, u - r * 1.05, r * 0.26, r * 0.42, F.stahl); g.fillRect(cx + b * 0.3 - r * 0.05, u - r * 1.08, r * 0.36, r * 0.1, F.schwarz); for (let i = -2; i <= 2; i++) g.fillCircle(cx + i * b * 0.42, u - r * 0.3, r * 0.06, F.senf); if (!g.nur && !g.xray) qualm(cx + b * 0.3 + r * 0.13, u - r * 1.1, 0.5); }
+  });
+  // Treta: über jeden Fuß, der noch dran ist
+  if (zeug.beine) for (const seite of [-1, 1]) {
+    if (teil(seite < 0 ? 4 : 5) === 1) continue;
+    const x = cx + seite * B.bx, h = Math.max(9, (unten - B.kn) * 0.62), q = Math.max(6, B.bd * 0.62);
+    ebene("beine-" + (zeug.beine - 16), x, unten - h * 0.6, h * 3, () => {
+      const p = zeug.beine - 16, a = x - q + (seite < 0 ? -q * 0.4 : 0), b = q * 2.4;   // Spitze zeigt nach außen
+      if (p === 1) { g.fillRoundRect(a, unten - h * 0.28, b, h * 0.28, 2, "#7a5a3a"); linie(x - q, unten - h * 0.6, x + q, unten - h * 0.3, Math.max(2, q * 0.25), "#4a3325"); linie(x + q, unten - h * 0.6, x - q, unten - h * 0.3, Math.max(2, q * 0.25), "#4a3325"); }
+      if (p === 2) { g.fillRect(x - q, unten - h, q * 2, h * 0.7, "#4a3325"); g.fillRoundRect(a, unten - h * 0.5, b, h * 0.5, q * 0.3, "#57422f"); for (let i = 0; i < 3; i++) g.fillTriangle(a + b * (0.12 + i * 0.3), unten - h * 0.1, a + b * (0.32 + i * 0.3), unten - h * 0.1, a + b * (0.22 + i * 0.3), unten + 3, F.stahl); }
+      if (p === 3) { g.fillRect(x - q, unten - h * 1.1, q * 2, h * 0.8, F.stahl2); g.fillRoundRect(a, unten - h * 0.6, b, h * 0.6, q * 0.3, F.stahl); g.fillRect(a, unten - h * 0.14, b, h * 0.14, F.schwarz); g.fillCircle(x, unten - h * 0.8, Math.max(1.5, q * 0.2), F.senf); }
+      if (p === 4) { g.fillRoundRect(x - q * 1.1, unten - h * 1.2, q * 2.2, h * 0.9, q * 0.3, F.stahl); g.fillRoundRect(a - q * 0.2, unten - h * 0.66, b + q * 0.4, h * 0.66, q * 0.3, F.stahl2); g.fillRect(a - q * 0.2, unten - h * 0.3, b + q * 0.4, Math.max(2, h * 0.13), F.senf); g.fillRect(x - seite * q * 1.3 - q * 0.25, unten - h * 1.5, q * 0.5, h * 0.7, F.stahl2); }
+    });
+  }
 
   // Krempel hängt an einem Haken am Gürtel
   if (zeug.krempel) {
@@ -1564,6 +1657,8 @@ function laden() {
     try { const s = auspacken(roh); if (!bester || s.nummer > bester.nummer) bester = s; }
     catch (e) { fehler++; if (e.neuer) neuer = true; else { try { schreib("kaputt-" + k, roh); } catch {} } }
   }
+  // Letzten Stand im alten Format aufheben: damit lässt sich eine ältere App-Version weiterspielen
+  if (bester && lies("vor-6") === null) for (const k of ["a", "b"]) try { const roh = lies(k), d = JSON.parse(roh); if (d.version < 6 && d.nummer === bester.nummer) schreib("vor-6", roh); } catch {}
   if (neuer) {
     speicherSperre = true;
     warnung("Dein Spielstand stammt aus einer neueren App-Version. Es wird nichts überschrieben. Bitte die Seite neu laden oder die App aktualisieren.");
@@ -1645,7 +1740,8 @@ function auftragPruefen(offline) {
   sagen(NAMEN.beute + " +" + beute, 4000);
   aufstiegPruefen(vorher); erfolgeMelden(); speichern();
 }
-const dialogOffen = () => $("dlg").open || !!kampf;
+let tasche = null;                                 // offene Tasche, siehe unten
+const dialogOffen = () => $("dlg").open || !!kampf || !!tasche;
 function zeige(f) { if (dialogOffen()) { const alt = bericht; bericht = alt ? () => { alt(); bericht = f; } : f; } else f(); }
 const FEHLER = () => ({ KEIN_FUTTER: NAMEN.keinFutter, SATT: NAMEN.istSatt, ZU_MUEDE: NAMEN.zuMuede, ZU_KAPUTT: NAMEN.zuKaputt, KEIN_BAND: NAMEN.keinBand,
   KEIN_SCHROTT: NAMEN.keinSchrott, KEIN_GLAUBE: NAMEN.keinGlaube, ZU_BANG: NAMEN.zuBang, SCHLAEFT_WEITER: NAMEN.weiterpennen });
@@ -1704,12 +1800,13 @@ function zeigeChronik() {
 }
 const dingName = (v, s = st) => {
   if (v === FLICKWERK) return NAMEN.flickwerk;
+  if (v > RUEST_AB) { const d = ding(s, v); return NAMEN.dinge[d.art - 1] + " (" + NAMEN.seltenheit[d.r - 1] + ")"; }
   return v > 60 ? NAMEN.dinge[v - 61] + " (" + NAMEN.verdorben + ")" : NAMEN.dinge[Math.floor((v - 1) / 5)] + " (" + NAMEN.seltenheit[(v - 1) % 5] + ")";
 };
 function wirkung(v) {
   const d = ding(st, v), w = dingBonus(d), r = d.r + (d.verdorben ? 2 : 0);
   const k = a => ({ 9: `Funde +${10 + r * 5} %`, 10: `${NAMEN.futter} +${40 + r * 10} %`, 11: `XP +${15 + r * 5} %`, 12: `heilt im Schlaf ${String(1.75 + r * 0.25).replace(".", ",")}-mal so schnell` }[a]);
-  return (d.platz === 0 ? `Sieg +${w} %` : d.platz === 1 ? `Wunde -${w} %` : k(d.art) + (d.zwei ? ", " + k(d.zwei) : "")) + (d.verdorben ? ", macht irre" : "");
+  return (d.platz === 3 ? `schwere Wunden -${Math.round(w / 2)} %` : d.platz === 4 ? `Touren ${Math.round(w / 2)} % kürzer` : d.platz === 0 ? `Sieg +${w} %` : d.platz === 1 ? `Wunde -${w} %` : k(d.art) + (d.zwei ? ", " + k(d.zwei) : "")) + (d.verdorben ? ", macht irre" : "");
 }
 function berichten(b) {
   const z = [b.gerettet ? NAMEN.gerettet : b.sieg ? NAMEN.sieg : NAMEN.pleite, (b.rache ? "Rache: " : "Gegner: ") + gegnerName(b.art, b.gegner), "+" + b.xp + " XP", "+" + b.gammel + " " + NAMEN.futter + ", +" + b.schrott + " " + NAMEN.schrott];
@@ -1727,7 +1824,7 @@ function berichten(b) {
   if (b.tod) z.push("ER IST TOT.");
   else if (verluste(st)) z.push("Schwere Wunden: " + verluste(st) + ", tot bei " + wundenGrenze(st));
   const tasten = [[b.tod ? "Zum Grab" : "Gut so", b.tod ? () => grabZeigen(0, true) : null, true]];
-  if (!b.tod && b.schwer) tasten.unshift(["Zur Werkstatt", werkstatt]);
+  if (!b.tod && b.schwer) tasten.unshift(["Körper ansehen", () => tascheAuf("koerper")]);
   if (b.ding && !b.doppelt && !b.tod) tasten.unshift([dingName(b.ding) + " anlegen\n" + wirkung(b.ding), () => { if (st[PLAETZE[ding(st, b.ding).platz]] !== b.ding) machen(() => anlegen(st, b.ding)); }]);
   dialog("Zurück: " + NAMEN.abenteuer[b.art - 1], liste(z.filter(Boolean)), tasten);
 }
@@ -1920,28 +2017,13 @@ $("kLehreEnde").onclick = () => { if (lehre) lehreEnde(true); };
 // ---- Zeug, Werkstatt, Schrein, Gräber, Erfolge ----------------------
 const kasten = () => document.createElement("div");
 const absatz = (box, text, k = "p") => { const e = document.createElement(k); if (k === "h3") e.className = "platz laut"; e.textContent = text; box.append(e); };
-const dingFarbe = v => v === FLICKWERK ? "s" + st.flickwerk[2] : v > 60 ? "f-wahn" : "s" + ((v - 1) % 5 + 1);
+const dingFarbe = v => v > RUEST_AB ? "s" + ding(st, v).r : v === FLICKWERK ? "s" + st.flickwerk[2] : v > 60 ? "f-wahn" : "s" + ((v - 1) % 5 + 1);
 function wahl(box, text, klein, tat, aus, an, klasse = "") {     // Knopf mit Erklärung
   const b = document.createElement("button"), k = document.createElement("small");
   b.className = ("ding " + klasse).trim(); b.disabled = !!aus; if (an !== undefined) b.setAttribute("aria-pressed", an);
   b.textContent = text; k.textContent = klein; b.append(k); b.onclick = tat; box.append(b);
 }
 const pause = box => { if (st.auftragEnde) absatz(box, "Geht erst, wenn er zurück ist."); };
-function zeugZeigen() {
-  const box = kasten(); pause(box);
-  PLAETZE.forEach((p, i) => {
-    absatz(box, NAMEN.plaetze[i], "h3");
-    if (st.koerper[3] === 1 && i === 0 || st.koerper[2] === 1 && i === 1) absatz(box, NAMEN.teile[3 - i] + " fehlt: bringt gerade nichts.");
-    const da = [];
-    if (i === 2 && st.flickwerk[2]) da.push(FLICKWERK);
-    for (let art = i * 4 + 4; art > i * 4; art--) { if (st.verdorben[art - 1]) da.push(60 + art); for (let r = 5; r; r--) if (st.dinge[kennung(art, r) - 1]) da.push(kennung(art, r)); }
-    for (const v of da) wahl(box, dingName(v) + (v <= 60 && st.dinge[v - 1] > 1 ? " ×" + st.dinge[v - 1] : ""), (v === FLICKWERK ? NAMEN.seltenheit[st.flickwerk[2] - 1] + ", " : v > 60 ? NAMEN.seltenheit[st.verdorben[v - 61] - 1] + ", " : "") + wirkung(v) + (st[p] === v ? ", angelegt" : ""),
-      () => { machen(() => anlegen(st, v)); zeugZeigen(); }, st.auftragEnde || st.tot, st[p] === v, dingFarbe(v));
-    if (!da.length) absatz(box, "Noch nix. Abenteuer bringen welches.");
-  });
-  dialog("Zeug: " + artenZahl(st) + " von 12", box, [["Schließen", null, true]]);
-}
-$("kZeug").onclick = zeugZeigen;
 const teilArt = i => i < 2 ? "auge" : i < 4 ? "arm" : i < 6 ? "bein" : i === 6 ? "kiefer" : "schaedel";
 const ERSATZ_TEXT = r => (r === 1 ? "Nachteil weg" : `Sieg +${ERSATZ_BONUS[r]} %, Wunde -${ERSATZ_BONUS[r]} %, hält zu ${ERSATZ_SCHUTZ[r]} % schwere Treffer aus`);
 const GLAUBT = { auge: "EIN AUGE", arm: "EIN ARM", bein: "EIN BEIN", kiefer: "EIN MAUL", schaedel: "EIN KOPP" };
@@ -1950,25 +2032,12 @@ function werkstatt() {
   const box = kasten(), zu = st.auftragEnde || st.tot, danach = tat => () => { machen(tat, null, NAMEN.gebaut, { repariert: tat === blech }); werkstatt(); };
   const blech = () => blechFlicken(st), teuer = p => zu || st.schrott < p;
   absatz(box, st.schrott + " " + NAMEN.schrott + (st.kerne ? ", " + st.kerne + " " + NAMEN.kern : "") + ", " + Math.floor(st.glaube) + " " + NAMEN.werte.glaube + ". Schwere Wunden: " + verluste(st) + ", tot bei " + wundenGrenze(st) + "."); pause(box);
-  absatz(box, "Körperteile", "h3");
+  const tasche = (text, klein, seite, sub) => wahl(box, text, klein, () => { $("dlg").close(); tascheAuf(seite, sub); }, false, undefined, seite === "koerper" ? "f-rot" : "f-eisen");
+  tasche("Körper", verluste(st) ? "Schwere Wunden: " + verluste(st) + ", hier nachbaun" : "Ersatzteile ansehen und verbessern", "koerper");
+  tasche("Bemalung", st.farbe ? NAMEN.farben[st.farbe - 1][1] : "Noch nix drauf", "ruest", FARBPLATZ);
   let da = 0;
-  st.koerper.forEach((k, i) => {
-    if (!k) return;
-    da++; const art = teilArt(i);
-    absatz(box, NAMEN.teile[i] + ": " + (k === 1 ? "verloren. " + (VERLUST_TEXT[art] || (i === 3 ? NAMEN.plaetze[0] : NAMEN.plaetze[1]) + " bringt nichts") : NAMEN.ersatz[art][k - 2]));
-    for (let r = Math.max(1, k); r <= 5; r++) {
-      const p = ersatzPreis(st, i, r);
-      if (r === 5 && !st.kerne) continue;
-      wahl(box, NAMEN.ersatz[art][r - 1] + (r === 5 ? "\u2002(1 " + NAMEN.kern + ")" : "\u2002(" + p + " " + NAMEN.schrott + ")"), ERSATZ_TEXT(r), danach(() => ersatzBauen(st, i, r)), r === 5 ? zu : teuer(p));
-      if (r < 5) { const v = glaubePreis(st, i, r); wahl(box, "Dran glaubn: " + NAMEN.ersatz[art][r - 1], v + " " + NAMEN.schrott + " und " + GLAUBE_BAU[r] + " " + NAMEN.werte.glaube + ", hält genauso gut", () => { machen(() => ersatzBauen(st, i, r, true), null, NAMEN.geglaubt.replace("EIN ARM", GLAUBT[art])); werkstatt(); }, teuer(v) || st.glaube < GLAUBE_BAU[r], undefined, "f-geist"); }
-    }
-  });
-  if (!da) absatz(box, "Noch alles dran. Verlorene Teile kannst du hier nachbauen.");
-  absatz(box, "Bemalung", "h3");
-  if (st.farbe && st.glaube < GLAUBE_FARBE) absatz(box, NAMEN.farben[st.farbe - 1][0] + " wirkt gerade nicht: braucht " + GLAUBE_FARBE + " " + NAMEN.werte.glaube + ".");
-  NAMEN.farben.forEach(([name, satz, was], j) => wahl(box, name + ": " + satz, was + (st.farbe === j + 1 ? ", drauf" : ", " + FARBE_PREIS + " " + NAMEN.schrott), () => { machen(() => bemalen(st, j + 1), null, satz); werkstatt(); }, teuer(FARBE_PREIS) || st.farbe === j + 1, st.farbe === j + 1, "m" + (j + 1)));
-  absatz(box, "Presse: aus 3 mach 1", "h3"); da = 0;
-  st.dinge.forEach((n, j) => { const v = j + 1, r = j % 5 + 1; if (n < 3 || r > 3) return; da++;
+  absatz(box, "Presse: aus 3 mach 1", "h3");
+  [...st.dinge, ...st.ruest].forEach((n, j) => { const v = j < 60 ? j + 1 : RUEST_AB + j - 59, r = j % 5 + 1; if (n < 3 || r > 3) return; da++;
     wahl(box, dingName(v) + " → " + NAMEN.seltenheit[r], fusionPreis(r) + " " + NAMEN.schrott + ", du hast " + n, danach(() => verschmelzen(st, v)), teuer(fusionPreis(r)), undefined, dingFarbe(v)); });
   if (!da) absatz(box, "Braucht 3 gleiche Gegenstände derselben Seltenheit.");
   absatz(box, "Werkbank", "h3");
@@ -2015,29 +2084,215 @@ function erfolgeZeigen() {
   });
   dialog("Erfolge: " + n + " von " + NAMEN.erfolge.length, box, [["Schließen", null, true]]);
 }
-// Macken und Wahnsinn antippbar: zeigen Wirkung und Herkunft (Version 0.7.0)
 const tippbar = (el, f) => { el.onclick = f; el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); f(); } }; };
 const narbenZahl = s => { let n = 0; for (let i = 0; i < 9; i++) n += s.narben >>> i & 1; return n; };
-function mackenZeigen() {
-  const box = kasten();
-  box.append(liste(st.traits.map(t => NAMEN.traits[t - 1][0] + ": " + NAMEN.traits[t - 1][1]), "Keine Macken."));
-  dialog("Macken", box, [["Schließen", null, true]]);
+// ---- Tasche: Ausrüstung, Körper, Psyche ------------------------------
+// Festes Format 23em x 28em = 368 x 448 Punkte wie das Display des Geräts. Nichts scrollt, lange Listen werden geblättert.
+// tasche = { seite, sub: null oder Nummer von Platz/Teil, blatt, wahl }. Steht nie im Spielstand.
+const PLATZ_BILD = ["waffe", "panzer", "krempel", "kopf", "beine"], FARBPLATZ = 5, JE_BLATT = 6;
+const FELD_ORDNUNG = { ruest: [[3, 1, 4], [0, 2, 5]], koerper: [[7, 0, 2, 4], [6, 1, 3, 5]] };   // links, rechts neben der Figur
+const neu = (tag, klasse, text) => { const e = document.createElement(tag); if (klasse) e.className = klasse; if (text !== undefined) e.textContent = text; return e; };
+const zuTun = () => !!(st.auftragEnde || st.tot);        // gerade kein Umbau möglich
+
+// Zeichnet mit, statt zu malen. So lassen sich einzelne Ebenen der Figur als Symbol einpassen.
+function mitschrift(nur, xray) {
+  const l = [], m = { nur, xray, hell: "", an: !nur, treffer(malen) { m.an = true; malen(); m.an = false; } };
+  for (const f of ["fillRect", "fillCircle", "fillTriangle", "fillRoundRect"]) m[f] = (...p) => { if (m.an) l.push([f, p, m.hell]); };
+  return [m, l];
 }
-function wahnZeigen() {
-  const w = wahnsinn(st), box = kasten(), n = narbenZahl(st), v = verluste(st), m = st.traits.length;
+function rahmen(l) {                                     // kleinstes Rechteck um alle Zeichenbefehle: links, oben, rechts, unten
+  let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
+  const punkt = (x, y) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); };
+  for (const [f, p] of l) {
+    if (f === "fillCircle") { punkt(p[0] - p[2], p[1] - p[2]); punkt(p[0] + p[2], p[1] + p[2]); }
+    else if (f === "fillTriangle") for (const i of [0, 2, 4]) punkt(p[i], p[i + 1]);
+    else { punkt(p[0], p[1]); punkt(p[0] + p[2], p[1] + p[3]); }
+  }
+  return l.length ? [a, b, c, d] : [0, 0, 1, 1];
+}
+function einpassen(cv, r, tiefer) {                      // Zeichenfläche so verschieben, dass r hineinpasst. tiefer: unten statt mittig
+  const c = cv.getContext("2d"), w = r[2] - r[0], h = r[3] - r[1], s = Math.min((cv.width - 4) / w, (cv.height - 4) / h);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+  c.setTransform(s, 0, 0, s, (cv.width - w * s) / 2 - r[0] * s, (tiefer ? cv.height - 2 - h * s : (cv.height - h * s) / 2) - r[1] * s);
+  return maler(c);
+}
+const abspielen = (g, l) => { for (const [f, p] of l) g[f](...p); };
+const symbolListe = {};
+function symbol(name, zeug) {                            // Leinwand mit einer einzelnen Ebene
+  const cv = neu("canvas", "symbol"); cv.width = cv.height = 48; cv.setAttribute("aria-hidden", "true");
+  if (bilder[name]) { cv.getContext("2d").drawImage(bilder[name], 0, 0, 48, 48); return cv; }
+  if (!symbolListe[name]) { const [m, l] = mitschrift(name); figur(m, "ZUFRIEDEN", 2, 0, null, false, { ...zeug, ohneGrund: true }); symbolListe[name] = l; }
+  abspielen(einpassen(cv, rahmen(symbolListe[name])), symbolListe[name]); return cv;
+}
+const dingSymbol = v => { const d = ding(st, v), p = PLATZ_BILD[d.platz]; return symbol(p + "-" + ((d.art - 1) % 4 + 1), { [p]: d.art }); };
+const teilSymbol = (i, r) => symbol("ersatz-" + teilArt(i) + "-" + r, { koerper: Array.from({ length: TEILE }, (_, j) => j === i ? r + 1 : 0) });
+const farbSymbol = f => { const cv = neu("canvas", "symbol"); cv.width = cv.height = 48; cv.setAttribute("aria-hidden", "true"); const m = maler(cv.getContext("2d")); for (let i = 0; i < 3; i++) m.fillRect(9 + i * 11, 6 + i * 4, 8, 32, f === SCHWARZ ? "#4a423b" : FARBEN[f]), m.fillRect(10 + i * 11, 7 + i * 4, 6, 30, FARBEN[f]); return cv; };
+
+// Röntgenbild: Körper als blauer Schatten, darauf Knochen, darüber Ersatz (hell) und Verluste (rot)
+function roentgen(cv) {
+  const [m, l] = mitschrift("", true), zeug = { koerper: st.koerper, fort: wachstum(), ohneGrund: true };
+  figur(m, "ZUFRIEDEN", st.rang, 0, null, false, zeug);
+  const hellig = f => (parseInt(f.slice(1, 3), 16) * 3 + parseInt(f.slice(3, 5), 16) * 6 + parseInt(f.slice(5, 7), 16)) / 2550;
+  const farbe = (p, hell) => { const h = hellig(p[p.length - 1]); return [...p.slice(0, -1), hell ? (h < 0.13 ? "#0b1519" : hell) : h < 0.2 ? "#132a33" : h < 0.42 ? "#1a3843" : "#224955"]; };
+  const g = einpassen(cv, rahmen(l), true);
+  for (const [f, p, hell] of l) if (!hell) g[f](...farbe(p, ""));
+  const B = bau(st.rang, wachstum()), k = st.koerper, cx = 184, r = B.r, K = "#9cc9cf", D = "#0b1519";
+  const strich = (x1, y1, x2, y2, d) => { const q = Math.hypot(x2 - x1, y2 - y1) || 1, nx = (y2 - y1) / q * d / 2, ny = (x1 - x2) / q * d / 2; g.fillTriangle(x1 + nx, y1 + ny, x1 - nx, y1 - ny, x2 + nx, y2 + ny, K); g.fillTriangle(x1 - nx, y1 - ny, x2 - nx, y2 - ny, x2 + nx, y2 + ny, K); };
+  const knochen = (x1, y1, x2, y2, d) => { strich(x1, y1, x2, y2, d); g.fillCircle(x1, y1, d * 0.8, K); g.fillCircle(x2, y2, d * 0.8, K); };
+  const dick = Math.max(3, B.ad * 0.22), rippe = Math.max(2, r * 0.07), oben = B.sy, lang = B.hy - B.sy;
+  for (let y = Math.min(B.cy + r * 0.6, oben); y < B.hy; y += rippe * 2.6) g.fillRect(cx - rippe, y, rippe * 2, rippe * 1.8, K);
+  for (let i = 0; i < 4; i++) for (const q of [-1, 1]) strich(cx + q * 2, oben + lang * (0.05 + i * 0.17), cx + q * B.sb * (0.72 - i * 0.09), oben + lang * (0.16 + i * 0.17), rippe);
+  g.fillRoundRect(cx - B.hb * 0.7, B.hy - rippe, B.hb * 1.4, rippe * 3, rippe, K);
+  g.fillCircle(cx, B.cy - r * 0.25, r * 0.66, K); g.fillRect(cx - r * 0.42, B.cy + r * 0.1, r * 0.84, r * 0.3, K);
+  for (const q of [-1, 1]) g.fillCircle(cx + q * r * 0.32, B.cy - r * 0.25, r * 0.19, D); g.fillTriangle(cx, B.cy - r * 0.05, cx - r * 0.09, B.cy + r * 0.12, cx + r * 0.09, B.cy + r * 0.12, D);
+  if (k[6] !== 1) { g.fillRoundRect(cx - r * 0.5, B.cy + r * 0.46, r, r * 0.26, r * 0.08, K); for (let i = -2; i <= 2; i++) g.fillRect(cx + i * r * 0.17 - 1, B.cy + r * 0.42, 2, r * 0.16, D); }
+  for (const q of [-1, 1]) {
+    const a = k[q < 0 ? 2 : 3], b = k[q < 0 ? 4 : 5], sx = cx + q * (B.sb - B.ad * 0.15), fx = cx + q * B.fx, ex = (sx + fx) / 2 + q * B.ad * 0.35, ey = (B.sy + B.fy) / 2, x = cx + q * B.bx;
+    if (a !== 1) knochen(sx, B.sy, ex, ey, dick);
+    if (!a) { knochen(ex, ey, fx, B.fy - B.fr * 0.4, dick); for (let i = -1; i <= 1; i++) strich(fx, B.fy - B.fr * 0.3, fx + i * B.fr * 0.55, B.fy + B.fr * 0.7, dick * 0.7); }
+    if (b !== 1) knochen(cx + q * B.bx * 0.75, B.hy, x, B.kn, dick);
+    if (!b) { knochen(x, B.kn, x, 243, dick * 0.9); strich(x, 244, x + q * B.bd * 0.7, 246, dick * 0.8); }
+  }
+  for (const [f, p, hell] of l) if (hell) g[f](...farbe(p, hell));
+}
+
+const tascheSig = () => JSON.stringify([!!st.auftragEnde, st.tot, st.koerper, st.schrott, st.kerne, Math.floor(st.glaube), st.farbe, PLAETZE.map(p => st[p]), st.traits, st.narben, st.rang, st.geburt, st.wunde]);
+function tascheAuf(seite = "ruest", sub = null) {
+  if (lehre) return;
+  tasche = { seite, sub: null, blatt: 0, wahl: null, knoepfe: {} };
+  if (sub !== null) subAuf(sub); else tascheZeigen();
+  if (!$("tasche").open) $("tasche").showModal();
+}
+function subAuf(i) {                                     // Unterseite: auf dem Angelegten oder dem nächsten Umbau beginnen
+  tasche.sub = i; tasche.blatt = 0;
+  if (tasche.seite === "koerper") { const k = st.koerper[i]; tasche.wahl = k ? Math.min(5, Math.max(1, k)) : 0; if (tasche.wahl === 5 && !st.kerne && k < 6 && k > 1) tasche.wahl = k - 1; }
+  else if (i === FARBPLATZ) tasche.wahl = st.farbe || 1;
+  else { const l = platzListe(i), n = Math.max(0, l.findIndex(x => x.v && x.v === st[PLAETZE[i]])); tasche.wahl = n; tasche.blatt = Math.floor(n / JE_BLATT); }
+  tascheZeigen();
+}
+const uebersicht = seite => { tasche.seite = seite; tasche.sub = null; tascheZeigen(); };
+function platzListe(i) {                                 // alles Vorhandene, Bestes zuerst, dann Unentdecktes als "?"
+  const da = [], fehlt = [];
+  if (i === 2 && st.flickwerk[2]) da.push({ v: FLICKWERK });
+  for (let art = i * 4 + 4; art > i * 4; art--) {
+    const vorher = da.length;
+    if (art <= ALTE_ARTEN && st.verdorben[art - 1]) da.push({ v: 60 + art });
+    for (let r = 5; r; r--) if (anzahl(st, kennung(art, r))) da.push({ v: kennung(art, r) });
+    if (da.length === vorher) fehlt.push({ v: 0 });
+  }
+  return [...da, ...fehlt];
+}
+const ohneRang = v => v === FLICKWERK ? NAMEN.flickwerk : NAMEN.dinge[ding(st, v).art - 1];
+const platzTot = i => i === 0 && st.koerper[3] === 1 ? 3 : i === 1 && st.koerper[2] === 1 ? 2 : i === 3 && st.koerper[7] === 1 ? 7 : i === 4 && st.koerper[4] === 1 ? 4 : i === 4 && st.koerper[5] === 1 ? 5 : -1;   // Körperteil, das diesen Platz lahmlegt
+function tascheKnopf(key, klasse, inhalt, tat, o = {}) {
+  const b = neu("button", klasse); b.append(...inhalt.filter(Boolean)); b.disabled = !!o.aus; b.onclick = tat;
+  if (o.an !== undefined) b.setAttribute("aria-pressed", String(o.an));
+  if (o.name) b.setAttribute("aria-label", o.name);
+  tasche.knoepfe[key] = b; return b;
+}
+const fragen = (titel, text, ja, tat) => dialog(titel, text, [[ja, tat, true], ["Lieber nicht"]]);
+const rest = p => `Danach bleiben ${st.schrott - p} ${NAMEN.schrott}.`;
+
+function tascheZeigen() {
+  const T = NAMEN.tasche, t = tasche, alt = t.knoepfe, war = Object.keys(alt).find(k => alt[k] === document.activeElement), inhalt = $("tInhalt");
+  t.knoepfe = {}; t.sig = tascheSig(); t.figur = null; inhalt.replaceChildren(); $("tReiter").replaceChildren();
+  $("tZurueck").hidden = t.sub === null; $("tReiter").hidden = t.sub !== null;
+  let pfad = T.seiten[t.seite];
+  if (t.sub === null) {
+    if (t.seite === "psyche") psycheSeite(inhalt); else feldSeite(inhalt);
+    for (const s of ["ruest", "koerper", "psyche"]) $("tReiter").append(tascheKnopf("r" + s, { ruest: "f-eisen", koerper: "f-rot", psyche: "f-wahn" }[s], [T.seiten[s]], () => uebersicht(s), { an: s === t.seite }));
+  } else {
+    const l = t.seite === "ruest" && t.sub !== FARBPLATZ ? platzListe(t.sub) : null, blaetter = l ? Math.ceil(l.length / JE_BLATT) : 1;
+    pfad += " › " + (t.seite === "ruest" ? T.plaetze[t.sub] : NAMEN.teile[t.sub]) + (blaetter > 1 ? ` ${t.blatt + 1}/${blaetter}` : "");
+    if (t.seite === "koerper") teilSeite(inhalt); else if (t.sub === FARBPLATZ) farbSeite(inhalt); else platzSeite(inhalt, l, blaetter);
+  }
+  setze($("tTitel"), pfad); tascheRuf();
+  if (war) { const ziel = t.knoepfe[war] && !t.knoepfe[war].disabled ? t.knoepfe[war] : $("tTitel"); if (ziel.focus) ziel.focus(); }
+}
+function tascheRuf() {                                   // Zeile unter dem Titel: Meldung, sonst Vorrat
+  const zustand = bericht ? NAMEN.tasche.bericht : st.tot ? NAMEN.tot : st.auftragEnde ? NAMEN.tasche.weg : "";
+  setze($("tRuf"), Date.now() < meldungBis ? meldung : zustand || st.schrott + " " + NAMEN.schrott + (st.kerne ? ", " + st.kerne + " " + NAMEN.kern : "") + ", " + Math.floor(st.glaube) + " " + NAMEN.werte.glaube);
+}
+function feldSeite(box) {                                // Figur in der Mitte, Felder links und rechts
+  const koerper = tasche.seite === "koerper", T = NAMEN.tasche, seite = neu("div", "tFelder " + (koerper ? "t4" : "t3"));
+  const feld = i => {
+    if (koerper) {
+      const k = st.koerper[i], was = !k ? T.heil : k === 1 ? T.ab : NAMEN.ersatz[teilArt(i)][k - 2].replace(" vom Urkrach", "");
+      return tascheKnopf("f" + i, "feld " + (k === 1 ? "f-rot ab" : k ? "f-eisen" : ""), [neu("small", "", NAMEN.teile[i]), k > 1 && teilSymbol(i, k - 1), neu("b", "", was)], () => subAuf(i), { name: NAMEN.teile[i] + ": " + was });
+    }
+    if (i === FARBPLATZ) { const name = st.farbe ? NAMEN.farben[st.farbe - 1][0] : T.leer; return tascheKnopf("f5", "feld " + (st.farbe ? "m" + st.farbe : ""), [neu("small", "", T.plaetze[5]), st.farbe ? farbSymbol(st.farbe) : neu("i", "leer"), neu("b", "", name)], () => subAuf(i), { name: T.plaetze[5] + ": " + name }); }
+    const v = st[PLAETZE[i]], tot = platzTot(i) >= 0, name = v ? ohneRang(v) : T.leer;
+    return tascheKnopf("f" + i, "feld " + (v ? dingFarbe(v) : "") + (tot ? " ab" : ""), [neu("small", "", T.plaetze[i]), v ? dingSymbol(v) : neu("i", "leer"), neu("b", "", tot ? T.lahm : name)], () => subAuf(i), { name: T.plaetze[i] + ": " + (v ? dingName(v) + ", " + wirkung(v) : name) + (tot ? ", " + NAMEN.teile[platzTot(i)] + " fehlt" : "") });
+  };
+  const spalten = FELD_ORDNUNG[tasche.seite].map(l => { const s = neu("div", "spalte"); s.append(...l.map(feld)); return s; });
+  const mitte = neu("div", "mitte"), cv = neu("canvas", "tFigur"); cv.width = 132; cv.height = koerper ? 190 : 176; cv.setAttribute("role", "img");
+  cv.setAttribute("aria-label", koerper ? "Röntgenbild" : "Deine Kreatur mit ihrer Ausrüstung");
+  mitte.append(cv);
+  if (koerper) { roentgen(cv); const v = verluste(st), p = neu("p", v >= wundenGrenze(st) - 1 ? "gefahr" : "", `Offen: ${v}, tot bei ${wundenGrenze(st)}`); mitte.append(p); }
+  else { const [m, l] = mitschrift(""); figur(m, "ZUFRIEDEN", st.rang, 1000, null, false, { ...aussehen(), ohneGrund: true }); const r = rahmen(l); tasche.figur = { cv, r: [r[0] - 4, r[1] - 6, r[2] + 4, r[3]] };
+    const c = chancen(st, 1); mitte.append(neu("p", "", `Sieg ${c.sieg} %`), neu("p", "", `Wunde ${c.gefahr} %`), neu("p", "matt", NAMEN.abenteuer[0])); tascheMalen(1000); }
+  seite.append(spalten[0], mitte, spalten[1]); box.append(seite);
+}
+function tascheMalen(ms) {                               // im Takt der Hauptanzeige, nur auf der Ausrüstungsseite
+  if (!tasche || !tasche.figur) return;
+  figur(einpassen(tasche.figur.cv, tasche.figur.r, true), "ZUFRIEDEN", st.rang, ms, null, false, { ...aussehen(), ohneGrund: true });
+}
+const kachel = (n, klasse, bild, name, klein, an, tat, ansage) => tascheKnopf("k" + n, "kachel " + klasse, [bild, neu("b", "", name), neu("small", "", klein)], tat, { an, name: ansage });
+function unterseite(box, kacheln, detail, knoepfe) {     // 3 x 2 Kacheln, darunter Wirkung und Knöpfe
+  const raster = neu("div", "raster"), d = neu("div", "detail"), k = neu("div", "tKnoepfe"); raster.append(...kacheln); d.setAttribute("aria-live", "polite");
+  detail.filter(Boolean).forEach(([text, klasse], i) => d.append(neu(i ? "p" : "h3", klasse || "", text))); k.append(...knoepfe); box.append(raster, d, k);
+}
+const waehlen = n => () => { tasche.wahl = n; tascheZeigen(); };
+function platzSeite(box, l, blaetter) {
+  const T = NAMEN.tasche, i = tasche.sub, p = PLAETZE[i], ab = tasche.blatt * JE_BLATT, x = l[tasche.wahl] || l[0], jetzt = st[p], tot = platzTot(i);
+  const kacheln = l.slice(ab, ab + JE_BLATT).map(({ v }, j) => { const n = ab + j, an = n === tasche.wahl;
+    if (!v) return kachel(n, "frage", neu("i", "fragezeichen", "?"), "", "", an, waehlen(n), "Noch nicht gefunden");
+    const d = ding(st, v), viele = v <= 60 || v > RUEST_AB ? anzahl(st, v) : 1;
+    return kachel(n, dingFarbe(v), dingSymbol(v), ohneRang(v), (v === jetzt ? "✓ " : "") + (d.verdorben ? NAMEN.verdorben : NAMEN.seltenheit[d.r - 1]) + (viele > 1 ? " ×" + viele : ""), an, waehlen(n), dingName(v) + (v === jetzt ? ", angelegt" : "")); });
+  const blatt = q => () => { tasche.blatt = (tasche.blatt + q + blaetter) % blaetter; tasche.wahl = tasche.blatt * JE_BLATT; tascheZeigen(); };
+  const los = tascheKnopf("los", "haupt", [x.v && x.v === jetzt ? T.ablegen : T.anlegen], () => machen(() => anlegen(st, x.v), null, x.v === jetzt ? "" : T.angelegt), { aus: !x.v || zuTun() });
+  unterseite(box, kacheln, x.v ? [[dingName(x.v)], [wirkung(x.v)], tot >= 0 ? [NAMEN.teile[tot] + T.fehltHier, "gefahr"] : x.v === jetzt ? [T.dran] : [jetzt ? "Jetzt: " + ohneRang(jetzt) + ", " + wirkung(jetzt) : "Jetzt: " + T.leer]] : [["?"], [T.unentdeckt]],
+    blaetter > 1 ? [tascheKnopf("vor", "pfeil", ["‹"], blatt(-1), { name: "Vorige Seite" }), los, tascheKnopf("nach", "pfeil", ["›"], blatt(1), { name: "Nächste Seite" })] : [los]);
+}
+function farbSeite(box) {
+  const T = NAMEN.tasche, f = tasche.wahl, [name, satz, was] = NAMEN.farben[f - 1], drauf = st.farbe === f;
+  unterseite(box, NAMEN.farben.map((x, j) => kachel(j + 1, "m" + (j + 1), farbSymbol(j + 1), x[0], st.farbe === j + 1 ? "✓ drauf" : FARBE_PREIS + " " + NAMEN.schrott, f === j + 1, waehlen(j + 1), x[0])),
+    [[name + ": " + satz], [was], st.glaube < GLAUBE_FARBE ? [`Wirkt erst ab ${GLAUBE_FARBE} ${NAMEN.werte.glaube}, er hat ${Math.floor(st.glaube)}.`, "gefahr"] : drauf ? ["Is drauf und wirkt."] : null],
+    [tascheKnopf("los", "haupt", ["Anmalen"], () => fragen(`${FARBE_PREIS} ${NAMEN.schrott} ausgeben?`, `${name}: ${was}. ${st.farbe ? "Die alte Farbe geht dabei weg. " : ""}${rest(FARBE_PREIS)}`, "Anmalen", () => machen(() => bemalen(st, f), null, satz)), { aus: drauf || zuTun() || st.schrott < FARBE_PREIS })]);
+}
+function teilSeite(box) {
+  const T = NAMEN.tasche, i = tasche.sub, art = teilArt(i), k = st.koerper[i], r = tasche.wahl, stufe = k - 1, namen = NAMEN.ersatz[art];
+  const kurz = n => namen[n - 1].replace(" vom Urkrach", ""), verlust = VERLUST_TEXT[art] || (i === 3 ? T.plaetze[0] : T.plaetze[1]) + " bringt nichts";
+  const kacheln = [kachel(0, k === 1 ? "f-rot ab" : "", neu("i", "fragezeichen", k ? "✕" : "✓"), T.eigenes, k ? T.ab : T.heil, r === 0, waehlen(0), T.eigenes + ": " + (k ? "verloren" : T.heil))];
+  for (let n = 1; n <= 5; n++) kacheln.push(kachel(n, "s" + n, teilSymbol(i, n), kurz(n), k > 1 && n === stufe ? "✓ dran" : k > 1 && n < stufe ? "zu alt" : n === 5 ? "1 Kern" : ersatzPreis(st, i, n) + " " + NAMEN.schrott, r === n, waehlen(n), namen[n - 1]));
+  const geht = r && k && r > stufe && !zuTun(), p = r && r < 5 ? ersatzPreis(st, i, r) : 0, gp = r && r < 5 ? glaubePreis(st, i, r) : 0;
+  const text = k === 1 ? ["Jetzt: verloren. " + verlust, "gefahr"] : k ? ["Jetzt: " + namen[stufe - 1]] : [r ? T.erstAb : ""];
+  const nimm = glauben => () => machen(() => ersatzBauen(st, i, r, glauben), null, glauben ? NAMEN.geglaubt.replace("EIN ARM", GLAUBT[art]) : NAMEN.gebaut);
+  const zwei = (a, b) => [neu("b", "", a), neu("small", "", b)];
+  const bauen = tascheKnopf("los", "haupt", zwei("Bauen", r === 5 ? "1 " + NAMEN.kern : r ? p + " " + NAMEN.schrott : "–"), () => fragen(r === 5 ? `1 ${NAMEN.kern} ausgeben?` : `${p} ${NAMEN.schrott} ausgeben?`, `${namen[r - 1]} für: ${NAMEN.teile[i]}.${r === 5 ? "" : " " + rest(p)}`, "Bauen", nimm(false)), { aus: !geht || (r === 5 ? !st.kerne : st.schrott < p) });
+  const glaub = tascheKnopf("glaub", "f-geist", zwei("Dran glaubn", r && r < 5 ? gp + " " + NAMEN.schrott + ", " + GLAUBE_BAU[r] + " " + NAMEN.werte.glaube : "–"), () => fragen(`${GLAUBE_BAU[r]} ${NAMEN.werte.glaube} ausgeben?`, `${namen[r - 1]} für: ${NAMEN.teile[i]}. Hält genauso gut. ${rest(gp)}`, "Dran glaubn", nimm(true)), { aus: !geht || r === 5 || st.schrott < gp || st.glaube < GLAUBE_BAU[r] });
+  unterseite(box, kacheln, r ? [[namen[r - 1]], [ERSATZ_TEXT(r)], text] : [[NAMEN.teile[i] + ": " + (k ? "ab" : T.heil)], k ? [k === 1 ? verlust : "Jetzt: " + namen[stufe - 1], k === 1 ? "gefahr" : ""] : [T.allesDran], k ? [T.nieWieder] : null], [bauen, glaub]);
+}
+function psycheSeite(box) {
+  const w = wahnsinn(st), T = NAMEN.tasche, seite = neu("div", "psyche f-wahn"), balken = neu("div", "messer"), i = neu("i"); i.style.width = w + "%"; balken.append(i);
   const z = PLAETZE.filter(p => st[p] > 60 && st[p] < FLICKWERK).length;
-  box.append(liste([
-    "Narben: " + n + " × 8 = " + n * 8,
-    "Verlorene Körperteile: " + v + " × 8 = " + v * 8,
-    "Macken: " + m + " × 12 = " + m * 12,
-    "Angelegtes verdorbenes Zeug: " + z + " × 10 = " + z * 10,
-  ], "Keine Quellen."));
-  absatz(box, w >= 80 ? "Irre (ab 80): Sprüche wirr alle 2 Runden." : w >= 50 ? "Wirr (ab 50): Sprüche wirr alle 3 Runden." : "Ruhig: noch keine wirren Sprüche.");
-  if (hat(st, TRAIT.KOMISCH)) absatz(box, "Komischer Kerl redet bei jedem Wert wirr.");
-  absatz(box, "Summe " + w + " von 100. Der Schrein nimmt keine Körperteile zurück, Macken nimmt er weg.");
-  dialog("Wahnsinn: " + w + " %", box, [["Schließen", null, true]]);
+  seite.append(neu("h3", "", `Wahnsinn: ${w} von 100`), balken, neu("p", "", w >= 80 ? T.irre : w >= 50 ? T.wirr : T.ruhig));
+  for (const [name, n, je] of [["Narben", narbenZahl(st), 8], ["Verlorene Teile", verluste(st), 8], ["Macken", st.traits.length, 12], ["Verdorbenes Zeug", z, 10]]) {
+    const d = neu("div", "quelle"); d.append(neu("span", "", name), neu("span", "matt", n + " × " + je), neu("b", "", "+" + n * je)); seite.append(d); }
+  seite.append(neu("h3", "", `Macken: ${st.traits.length} von 2`));
+  for (let j = 0; j < 2; j++) { const t = st.traits[j];
+    if (!t) { seite.append(neu("div", "keineMacke", T.keineMacke)); continue; }
+    const [name, was] = NAMEN.traits[t - 1];
+    seite.append(tascheKnopf("m" + j, "macke", [neu("b", "", name), neu("small", "", was)], () => dialog(name + " opfern?", `${was}.\nDer Schrein nimmt die Macke für ${PREIS.opfer} ${NAMEN.schrott}. ${zuTun() ? T.weg : st.schrott < PREIS.opfer ? NAMEN.keinSchrott : rest(PREIS.opfer)}`,
+      [["Opfern", () => machen(() => opfern(st, t), null, NAMEN.geopfert), true, zuTun() || st.schrott < PREIS.opfer], ["Behalten"]]))); }
+  box.append(seite);
 }
-tippbar($("mackenZeile"), mackenZeigen); tippbar($("wahnZeile"), wahnZeigen);
+$("tZu").onclick = () => $("tasche").close();
+$("tZurueck").onclick = () => { if (tasche && tasche.sub !== null) uebersicht(tasche.seite); };
+$("tasche").oncancel = e => { if (tasche && tasche.sub !== null) { e.preventDefault(); uebersicht(tasche.seite); } };
+$("tasche").onclose = () => { tasche = null; anzeigen(); };      // ein wartender Bericht kommt mit dem nächsten Takt
+$("kZeug").onclick = () => tascheAuf();
+tippbar($("mackenZeile"), () => tascheAuf("psyche")); tippbar($("wahnZeile"), () => tascheAuf("psyche")); tippbar($("schwerZeile"), () => tascheAuf("koerper"));
 $("kErfolge").onclick = erfolgeZeigen; $("kChronik").onclick = zeigeChronik;
 
 // ---- Anzeige --------------------------------------------------------
@@ -2121,6 +2376,7 @@ function anzeigen() {
     for (const id of ["kFuettern", "kRaufen", "kSchlafen", "kSammeln", "kLehre"]) { $(id).disabled = id !== soll; $(id).classList.toggle("leucht", id === soll); }
     $("kLehre").hidden = soll !== "kLehre"; $("kDuell").hidden = true;
   }
+  if (tasche) { if (tasche.sig !== tascheSig()) tascheZeigen(); else tascheRuf(); }
   for (const id of ["kFlicken", "kZeug", "kWerkstatt", "kSchrein", "kErfolge", "kChronik", "kExport", "kImport", "kHilfe", "kMehr"]) if (lehre) $(id).disabled = true; else if (id !== "kFlicken") $(id).disabled = false;
   $("bild").setAttribute("aria-label", st.tot ? "Grab von " + kreaturName(st.name) : NAMEN.stufen[n] + ", Stimmung: " + { ZUFRIEDEN: "zufrieden", HUNGRIG: "hungrig", RAUFLUSTIG: "rauflustig",
     GELANGWEILT: "gelangweilt", MUEDE: "müde", VERLETZT: "verletzt", STOLZ: "stolz", SCHLAEFT: "schläft" }[s] + st.koerper.map((k, i) => k === 1 ? ", " + NAMEN.teile[i] + " fehlt" : "").join(""));
@@ -2146,7 +2402,7 @@ for (const [name, datei] of Object.entries(GRAFIK)) {
 }
 const g = maler(ctx), g2 = maler(ctx2);
 const aussehen = () => { const art = p => { const d = ding(st, st[p]); return d ? d.art : 0; };
-  return { waffe: art("waffe"), panzer: art("panzer"), krempel: art("krempel"), narben: st.narben, wunde: st.wunde, koerper: st.koerper, infektion: st.infektion, farbe: st.farbe, fort: wachstum() }; };
+  return { waffe: art("waffe"), panzer: art("panzer"), krempel: art("krempel"), kopf: art("kopf"), beine: art("beine"), narben: st.narben, wunde: st.wunde, koerper: st.koerper, infektion: st.infektion, farbe: st.farbe, fort: wachstum() }; };
 const wachstum = () => { const n = st.rang, x = STUFEN_XP[st.fraktion]; return n < 5 ? grenze((st.xp - x[n]) / (x[n + 1] - x[n]), 0, 1) : 0; };
 const BOSS_FARBE = [4, 2, 1, 5, 4];                // damit man die zwei auseinanderhält
 function kampfMalen(ms) {
@@ -2163,6 +2419,7 @@ function bild(ms) {
   if (ms - letztesBild < 40) return;
   letztesBild = ms;
   if (kampf) { kampfTakt(); if (kampf) kampfMalen(ruhig.matches ? 1000 : ms); return; }
+  if (tasche) { if (!ruhig.matches) tascheMalen(ms); return; }
   if (Date.now() > aktBis) akt = null;
   lehreTakt();
   ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, 368, 262);
@@ -2192,7 +2449,7 @@ function vergleich(alt, neu) {
   zeile("Stufe", NAMEN.stufen[alt.rang], NAMEN.stufen[neu.rang]);
   zeile("XP", alt.xp, neu.xp); zeile(NAMEN.futter, alt.futter, neu.futter);
   zeile("Name", kreaturName(alt.name), kreaturName(neu.name)); zeile(NAMEN.schrott, alt.schrott, neu.schrott);
-  zeile("Zeug", artenZahl(alt) + " von 12", artenZahl(neu) + " von 12"); zeile("Schwere Wunden", alt.tot ? "tot" : verluste(alt), neu.tot ? "tot" : verluste(neu)); zeile("Ahnen", alt.ahnen.length, neu.ahnen.length); zeile("Stand", datum(alt), datum(neu));
+  zeile("Zeug", artenZahl(alt) + " von " + ARTEN, artenZahl(neu) + " von " + ARTEN); zeile("Schwere Wunden", alt.tot ? "tot" : verluste(alt), neu.tot ? "tot" : verluste(neu)); zeile("Ahnen", alt.ahnen.length, neu.ahnen.length); zeile("Stand", datum(alt), datum(neu));
   return t;
 }
 function sichern() {   // vor jedem Überschreiben: aktuellen Stand zurücklegen
@@ -2216,8 +2473,10 @@ $("kExport").onclick = async () => {
   aufholen(); st.z.exporte++; erfolgeMelden(); speichern();
   const d = new Date(), z = x => String(x).padStart(2, "0");
   const name = `krawallgotchi_${testmodus ? "test_" : ""}${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}.json`;
-  const datei = new File([verpacken(st)], name, { type: "application/json" });
-  const fertig = () => { try { if (ablage) schreib("export", String(jetzt())); } catch {} status(); };
+  await herunterladen(verpacken(st), name, () => { try { if (ablage) schreib("export", String(jetzt())); } catch {} status(); });
+};
+async function herunterladen(text, name, fertig = () => {}) {   // iPhone: Teilen-Menü, sonst Datei
+  const datei = new File([text], name, { type: "application/json" });
   if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [datei] })) {
     try { await navigator.share({ files: [datei] }); fertig(); return; }
     catch (e) { if (e.name === "AbortError") return; }
@@ -2225,7 +2484,7 @@ $("kExport").onclick = async () => {
   const a = document.createElement("a"); a.href = URL.createObjectURL(datei); a.download = name;
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   fertig();
-};
+}
 $("kImport").onclick = () => $("datei").click();
 $("datei").onchange = async e => {
   const f = e.target.files[0]; e.target.value = "";
@@ -2245,11 +2504,12 @@ $("kHilfe").onclick = () => {
     `${k.schlafen}: füllt ${w.energie} und repariert ${w.zustand}.`,
     `${k.raus}: ${k.sammeln} (5 Minuten, 1 bis 2 ${NAMEN.futter}) oder Abenteuer mit XP, ${NAMEN.schrott}, Zeug und Wunden.`,
     `Leichte Wunden: ${k.flicken} kostet 1 ${NAMEN.verband}. Oder ${k.schlafen}: 4 Stunden je Wunde. Ab „${NAMEN.wunden[3]}“ geht er nicht mehr los.`,
-    "Schwere Wunden kosten ein Körperteil und heilen nie. Nur Ersatz aus der Werkstatt nimmt sie weg.",
+    "Schwere Wunden kosten ein Körperteil und heilen nie. Nur Ersatz nimmt sie weg: „Ausrüstung“, dann „Körper“.",
     "Er kann sterben: am Anfang bei 3 offenen schweren Wunden, mit jeder Stufe eine mehr, bei Stufe 6 also 8. Die Auswahl der Touren zeigt das Risiko.",
     "Nach dem Tod bleiben Ahnen, Erfolge und eine vererbte Macke. Zeug und Vorräte sind weg.",
     "Eine gammelnde Wunde aus der Rostgrube wird nach 4 Stunden schwer. Flicken oder Pennen bis zur Heilung rettet ihn. Bist du weg, bleibt immer noch eine halbe Stunde. Daran stirbt er nie.",
-    "Glaube wächst durch Siege und schwindet langsam. Ab 50 gibt er Sieg +4 %, ab 80 +8 %. In der Werkstatt baut er Körperteile für ein Viertel des Schrotts.",
+    "Glaube wächst durch Siege und schwindet langsam. Ab 50 gibt er Sieg +4 %, ab 80 +8 %. Unter „Körper“ baut er Ersatzteile für ein Viertel des Schrotts.",
+    "Ausrüstung: Kopf macht schwere Wunden seltener, Schild jede Wunde, Waffe bringt Siege, Beine verkürzen Touren. Fehlt das Körperteil, wirkt das Zeug nicht.",
     "Bemalung wirkt nur, solange er dran glaubt, also ab 30 Glaube.",
     `Aufstieg: Sind genug XP da, wartet der alte Boss. Erst ein gewonnenes Rangduell bringt die Stufe. Er holt aus: ${NAMEN.duell.antwort[1]}. Er steckt hinterm Blech: ${NAMEN.duell.antwort[2]}. Er steht offen da: ${NAMEN.duell.antwort[0]}.`,
     "Im Duell stirbt er nicht und bekommt keine Wunden. Eine Pleite kostet Blech, Bock und Glaube, dafür ist der Boss beim nächsten Mal schwächer. Geht die App mittendrin zu, zählt das Duell nicht.",
@@ -2266,6 +2526,8 @@ $("kMehr").onclick = () => {
   const tasten = [];
   let alt = null; try { alt = auspacken(lies("sicherung") || ""); } catch {}
   if (alt) tasten.push(["Vorherigen Spielstand zurückholen", () => dialog("Zurückholen?", vergleich(st, alt), [["Zurückholen", () => uebernehmen(alt, "Der vorherige Spielstand ist wieder da."), true], ["Abbrechen"]])]);
+  const vor = lies("vor-6");
+  if (vor) tasten.push(["Stand von vor 0.8.0 exportieren\nLäuft auch in der alten App", () => herunterladen(vor, "krawallgotchi_vor-0.8.0.json")]);
   if (testmodus) tasten.push(["Test: XP für das nächste Rangduell", () => {
     const n = stufe(st.xp, st.fraktion); if (n < 5) { st.xp = STUFEN_XP[st.fraktion][n + 1]; aufstiegPruefen(n); speichern(); anzeigen(); } }],
     ["Test: schwere Wunde", () => { const f = treffbar(st); if (f.length && verluste(st) + 1 < wundenGrenze(st)) { teilWeg(st, f[zufall(f.length)]); speichern(); anzeigen(); } }],
