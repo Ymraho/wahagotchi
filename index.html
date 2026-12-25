@@ -409,7 +409,9 @@ const GRAFIK = {
   .wert b, .vorrat b { text-align: right; font-variant-numeric: tabular-nums; }
   .vorrat { display: grid; grid-template-columns: 22px auto 1fr; gap: 8px; align-items: center; min-height: 36px; border-bottom: 1px solid #2b2420; }
   .reihe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .reihe button { border-left: 5px solid var(--f, #3a322b); }
+  .reihe button { border-left: 5px solid var(--f, #3a322b); display: flex; align-items: center; gap: 8px; text-align: left; }
+  .reihe button .ico, #kWas .ico { width: 20px; height: 20px; flex: none; }
+  #kWas { display: flex; align-items: center; gap: 8px; justify-content: flex-start; }
   .legende { display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--kante); align-items: start; }
   .legende b { color: var(--f); } .legende span { display: block; font-size: 15px; line-height: 1.35; }
   .klein { font-size: 14px; color: var(--matt); margin: 8px 0 0; }
@@ -498,6 +500,28 @@ const GRAFIK = {
   .hinweise:empty { display: none; }
   @media (prefers-reduced-motion: reduce) { .schirm.wackel, .leucht { animation: none; } }
   .tippbar { cursor: pointer; }
+  .blatt { position: fixed; left: 0; right: 0; bottom: calc(68px + env(safe-area-inset-bottom)); max-height: 70vh; overflow-y: auto; z-index: 4; background: #1a1411; border-top: 2px solid #5a3a2a; padding: 10px 12px 14px; box-shadow: 0 -8px 20px rgba(0,0,0,.6); }
+  .blatt[hidden] { display: none; }
+  .blatt > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .blatt > header h2 { margin: 0; }
+  .blattZu { min-width: 44px; min-height: 44px; font-size: 24px; background: none; border: 1px solid #5a3a2a; color: var(--matt); }
+  .kopfName { margin: 4px 0 6px; text-align: center; font-size: 26px; line-height: 1.1; color: var(--senf); }
+  .kopfName2 { text-align: center; font-size: 20px; color: var(--senf); margin-bottom: 6px; }
+  .blatt .rang { font-size: 22px; text-align: center; }
+  .optionen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .optionen button { min-height: 56px; display: flex; align-items: center; justify-content: flex-start; gap: 10px; text-align: left; font-size: 16px; border-left: 5px solid var(--f, #3a322b); padding: 6px 10px; }
+  .optionen button .ico { width: 22px; height: 22px; flex: none; }
+  .blatt h3 { margin: 12px 0 6px; font-size: 15px; color: var(--matt); }
+  .menuegrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .menuegrid button { min-height: 72px; flex-direction: column; justify-content: center; gap: 4px; font-size: 12px; }
+  .menuegrid button .ico { width: 24px; height: 24px; }
+  button:focus-visible, .navFokus { outline: 3px solid var(--senf); outline-offset: 2px; }
+  /* Untere Leiste: Schnellzugriff direkt sichtbar */
+  .leiste { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; background: #120e0b; border-top: 2px solid #3a2a20; padding-bottom: env(safe-area-inset-bottom); }
+  .leiste button { flex: 1 1 0; min-height: 58px; padding: 5px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: none; border: 0; border-top: 3px solid transparent; color: var(--matt); font-size: 11px; line-height: 1.1; }
+  .leiste button .ico { width: 24px; height: 24px; fill: var(--matt); }
+  .leiste button:active, .leiste button:focus-visible { border-top-color: var(--senf); outline: none; }
+  body { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
 </style>
 </head>
 <body>
@@ -515,6 +539,17 @@ const GRAFIK = {
 <symbol id="i-xp" viewBox="0 0 24 24"><path d="M2 20V6l5 5 5-9 5 9 5-5v14z"/></symbol>
 <symbol id="i-macken" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10h-3a7 7 0 1 1-7-7 5 5 0 1 0 5 5h-3a2 2 0 1 1-2-2z"/></symbol>
 <symbol id="i-raus" viewBox="0 0 24 24"><path d="M3 21 15 9l-3-3 2-3 8 7-3 3-3-2L6 23zM3 3l7 6-2 2-6-6z"/></symbol>
+<symbol id="i-zeug" viewBox="0 0 24 24"><path d="M4 0h2v2h-2zM18 0h2v2h-2zM2 2h4v2h-4zM18 2h4v2h-4zM2 4h6v2h-6zM10 4h4v2h-4zM16 4h6v2h-6zM4 6h4v2h-4zM10 6h4v2h-4zM16 6h4v2h-4zM4 8h4v2h-4zM16 8h4v2h-4zM4 10h20v2h-20zM4 12h16v2h-16zM4 14h2v2h-2zM8 14h2v2h-2zM14 14h2v2h-2zM18 14h2v2h-2zM4 16h2v2h-2zM8 16h2v2h-2zM14 16h2v2h-2zM18 16h2v2h-2zM4 18h16v2h-16zM6 20h12v2h-12z"/></symbol>
+<symbol id="i-werk" viewBox="0 0 24 24"><path d="M4 0h20v2h-20zM4 2h6v2h-6zM12 2h8v2h-8zM4 4h20v2h-20zM12 6h4v2h-4zM12 8h4v2h-4zM12 10h4v2h-4zM12 12h4v2h-4zM12 14h4v2h-4zM12 16h4v2h-4zM12 18h4v2h-4zM12 20h4v2h-4zM8 22h12v2h-12z"/></symbol>
+<symbol id="i-schrein" viewBox="0 0 24 24"><path d="M8 0h8v2h-8zM4 2h16v2h-16zM2 4h20v2h-20zM2 6h4v2h-4zM8 6h8v2h-8zM18 6h4v2h-4zM2 8h4v2h-4zM8 8h8v2h-8zM18 8h4v2h-4zM4 10h16v2h-16zM6 12h2v2h-2zM10 12h4v2h-4zM16 12h2v2h-2zM8 14h8v2h-8zM8 16h2v2h-2zM14 16h2v2h-2zM4 18h16v2h-16zM2 20h20v2h-20zM2 22h20v2h-20z"/></symbol>
+<symbol id="i-erfolg" viewBox="0 0 24 24"><path d="M0 0h24v2h-24zM0 2h2v2h-2zM6 2h16v2h-16zM0 4h2v2h-2zM4 4h4v2h-4zM10 4h4v2h-4zM16 4h4v2h-4zM4 6h16v2h-16zM10 8h4v2h-4zM10 10h4v2h-4zM10 12h4v2h-4zM8 14h8v2h-8zM6 16h12v2h-12zM6 18h12v2h-12z"/></symbol>
+<symbol id="i-chronik" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M0 0h20v2h-20zM0 2h2v2h-2zM18 2h2v2h-2zM0 4h2v2h-2zM4 4h12v2h-12zM18 4h2v2h-2zM0 6h2v2h-2zM4 6h2v2h-2zM8 6h4v2h-4zM14 6h2v2h-2zM18 6h2v2h-2zM0 8h2v2h-2zM4 8h12v2h-12zM18 8h2v2h-2zM0 10h2v2h-2zM18 10h2v2h-2zM0 12h2v2h-2zM4 12h12v2h-12zM18 12h2v2h-2zM0 14h2v2h-2zM4 14h2v2h-2zM14 14h2v2h-2zM18 14h2v2h-2zM0 16h2v2h-2zM4 16h12v2h-12zM18 16h2v2h-2zM0 18h2v2h-2zM18 18h2v2h-2zM0 20h20v2h-20z"/></symbol>
+<symbol id="i-export" viewBox="0 0 24 24"><path d="M10 0h4v2h-4zM8 2h8v2h-8zM6 4h12v2h-12zM4 6h16v2h-16zM2 8h20v2h-20zM10 10h4v2h-4zM10 12h4v2h-4zM10 14h4v2h-4zM10 16h4v2h-4zM0 20h24v2h-24zM0 22h24v2h-24z"/></symbol>
+<symbol id="i-import" viewBox="0 0 24 24"><path d="M0 0h24v2h-24zM0 2h24v2h-24zM10 6h4v2h-4zM10 8h4v2h-4zM10 10h4v2h-4zM10 12h4v2h-4zM2 14h20v2h-20zM4 16h16v2h-16zM6 18h12v2h-12zM8 20h8v2h-8zM10 22h4v2h-4z"/></symbol>
+<symbol id="i-hilfe" viewBox="0 0 24 24"><path d="M4 0h16v2h-16zM2 2h20v2h-20zM0 4h4v2h-4zM6 4h2v2h-2zM16 4h2v2h-2zM20 4h4v2h-4zM0 6h2v2h-2zM18 6h6v2h-6zM12 8h8v2h-8zM10 10h8v2h-8zM10 12h4v2h-4zM10 14h4v2h-4zM10 18h4v2h-4zM10 20h4v2h-4z"/></symbol>
+<symbol id="i-mehr" viewBox="0 0 24 24"><path d="M4 8h4v2h-4zM12 8h4v2h-4zM20 8h4v2h-4zM2 10h8v2h-8zM12 10h8v2h-8zM22 10h2v2h-2zM4 12h4v2h-4zM12 12h4v2h-4zM20 12h4v2h-4z"/></symbol>
+<symbol id="i-status" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 12h2v-2h2V8h2V6h2V4h8v2h2v2h2v2h2v2h2v2h-2v2h-2v2h-2v2h-2v2h-8v-2H8v-2H6v-2H4v-2H2z M9 8h6v8H9z"/></symbol>
+<symbol id="i-aktion" viewBox="0 0 24 24"><path d="M6 2h10v3h2v3h2v8h-2v4h-2v2H6v-2H4v-6h2V5h0z"/></symbol>
 <symbol id="i-schlaf" viewBox="0 0 24 24"><path d="M3 3h11v3L8 13h6v3H3v-3l6-7H3zM15 12h7v2l-4 5h4v2h-7v-2l4-5h-4z"/></symbol>
 </defs></svg>
 <header class="kopf"><h1 id="titel"></h1><svg viewBox="0 0 24 24" aria-hidden="true" fill-rule="evenodd"><use href="#i-tod"/></svg><span id="fraktion"></span></header>
@@ -526,7 +561,7 @@ const GRAFIK = {
 </div>
 
 <main class="schirm" id="schirm">
-  <div class="rang laut" id="rang"></div>
+  <h2 class="kopfName laut" id="wer"></h2>
   <div class="xp" id="xp" role="progressbar" aria-label="Erfahrung bis zur nächsten Stufe" aria-valuemin="0" aria-valuemax="100"><i></i></div>
   <canvas id="bild" width="736" height="524" role="img" aria-label="Deine Kreatur"></canvas>
   <div class="spruch laut" id="spruch"></div>
@@ -534,51 +569,85 @@ const GRAFIK = {
     <p id="lehreText" aria-live="polite"></p><button id="kLehre" class="haupt"></button>
     <div><span id="lehreStand"></span><button id="kLehreEnde">Überspringen</button></div>
   </div>
-  <div class="tasten">
-    <button id="kFuettern" class="f-gruen"><svg class="ico" aria-hidden="true"><use href="#i-satt"/></svg><span><b id="kFuetternT"></b><small id="kFuetternK"></small></span></button>
-    <button id="kRaufen" class="f-glut"><svg class="ico" aria-hidden="true"><use href="#i-krawall"/></svg><span><b id="kRaufenT"></b><small id="kRaufenK"></small></span></button>
-    <button id="kSchlafen" class="f-gruen"><svg class="ico" aria-hidden="true"><use href="#i-schlaf"/></svg><span><b id="kSchlafenT"></b><small id="kSchlafenK"></small></span></button>
-    <button id="kSammeln" class="f-rot"><svg class="ico" aria-hidden="true"><use href="#i-raus"/></svg><span><b id="kSammelnT"></b><small id="kSammelnK"></small></span></button>
-  </div>
   <button id="kDuell" class="haupt duellknopf" hidden></button>
 </main>
 <div id="ansage" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
 
-<aside class="seite">
-  <section class="platte" aria-label="Werte">
-    <h2 id="wer"></h2>
-    <div id="werte"></div>
-    <h3>Schaden</h3>
-    <div class="vorrat f-rot"><svg class="ico" aria-hidden="true"><use href="#i-wunde"/></svg><span>Leichte Wunden</span><b id="wunde"></b></div>
-    <div class="vorrat f-rot tippbar" id="schwerZeile" role="button" tabindex="0"><svg class="ico" aria-hidden="true"><use href="#i-tod"/></svg><span>Schwere Wunden</span><b id="schwer"></b></div>
-    <div class="vorrat f-knochen" id="narbenZeile" hidden><svg class="ico" aria-hidden="true"><use href="#i-tod"/></svg><span>Narben</span><b id="narben"></b></div>
-    <div class="vorrat f-wahn tippbar" id="mackenZeile" role="button" tabindex="0" hidden><svg class="ico" aria-hidden="true"><use href="#i-macken"/></svg><span>Macken</span><b id="macken"></b></div>
-    <div class="vorrat f-wahn tippbar" id="wahnZeile" role="button" tabindex="0" hidden><svg class="ico" aria-hidden="true"><use href="#i-macken"/></svg><span>Wahnsinn</span><b id="wahn"></b></div>
-    <h3>Vorräte</h3>
-    <div class="vorrat f-gruen"><svg class="ico" aria-hidden="true"><use href="#i-satt"/></svg><span id="futterName"></span><b id="futter"></b></div>
-    <div class="vorrat f-gruen"><svg class="ico" aria-hidden="true"><use href="#i-band"/></svg><span id="verbandName"></span><b id="verband"></b></div>
-    <div class="vorrat f-eisen"><svg class="ico" aria-hidden="true"><use href="#i-schrott"/></svg><span id="schrottName"></span><b id="schrott"></b></div>
-    <div class="vorrat f-senf"><svg class="ico" aria-hidden="true"><use href="#i-xp"/></svg><span>XP</span><b id="xpZahl"></b></div>
-    <div class="reihe" style="margin-top:10px"><button id="kFlicken" class="f-gruen"></button><button id="kZeug" class="f-knochen">Ausrüstung</button>
-      <button id="kWerkstatt" class="f-eisen">Werkstatt</button><button id="kSchrein" class="f-geist">Schrein</button>
-      <button id="kErfolge" class="f-senf">Erfolge</button><button id="kChronik">Chronik</button></div>
-    <button id="kWas" style="width:100%;margin-top:8px">Was is was? Wofür?</button>
-  </section>
-  <section class="platte" aria-label="Spielstand">
-    <h2>Spielstand</h2>
-    <div class="reihe">
-      <button id="kExport">Exportieren</button>
-      <button id="kImport">Importieren</button>
-    </div>
-    <input type="file" id="datei" accept=".json,application/json" hidden>
-    <p class="klein" id="status"></p>
-    <div class="reihe" style="margin-top:8px">
-      <button id="kHilfe">Hilfe</button>
-      <button id="kMehr">Mehr</button>
-    </div>
-  </section>
-</aside>
+<section class="blatt" id="hauptmenue" aria-label="Hauptmenü" hidden>
+  <header><h2>Menü</h2><button class="blattZu" id="zMenue" aria-label="Schließen">×</button></header>
+  <div class="optionen">
+    <button id="mStatus"><svg class="ico" aria-hidden="true"><use href="#i-status"/></svg><span>Status</span></button>
+    <button id="mAktion"><svg class="ico" aria-hidden="true"><use href="#i-aktion"/></svg><span>Aktionen</span></button>
+    <button id="mZeug" class="f-knochen"><svg class="ico" aria-hidden="true"><use href="#i-zeug"/></svg><span>Ausrüstung</span></button>
+    <button id="mWerk" class="f-eisen"><svg class="ico" aria-hidden="true"><use href="#i-werk"/></svg><span>Werkstatt</span></button>
+    <button id="mSchrein" class="f-geist"><svg class="ico" aria-hidden="true"><use href="#i-schrein"/></svg><span>Schrein</span></button>
+    <button id="mErfolge" class="f-senf"><svg class="ico" aria-hidden="true"><use href="#i-erfolg"/></svg><span>Erfolge</span></button>
+    <button id="mChronik"><svg class="ico" aria-hidden="true"><use href="#i-chronik"/></svg><span>Chronik</span></button>
+    <button id="mWas"><svg class="ico" aria-hidden="true"><use href="#i-hilfe"/></svg><span>Was is was?</span></button>
+    <button id="mExport"><svg class="ico" aria-hidden="true"><use href="#i-export"/></svg><span>Exportieren</span></button>
+    <button id="mImport"><svg class="ico" aria-hidden="true"><use href="#i-import"/></svg><span>Importieren</span></button>
+    <button id="mHilfe"><svg class="ico" aria-hidden="true"><use href="#i-hilfe"/></svg><span>Hilfe</span></button>
+    <button id="mVersion"><svg class="ico" aria-hidden="true"><use href="#i-mehr"/></svg><span>Version</span></button>
+  </div>
+</section>
 
+<section class="blatt" id="blattStatus" aria-label="Status" hidden>
+  <header><h2>Status</h2><button class="blattZu" id="zStatus" aria-label="Schließen">×</button></header>
+  <div class="rang laut" id="rang"></div>
+  <div class="kopfName2" id="wer2"></div>
+  <div id="werte"></div>
+  <h3>Schaden</h3>
+  <div class="vorrat f-rot"><svg class="ico" aria-hidden="true"><use href="#i-wunde"/></svg><span>Leichte Wunden</span><b id="wunde"></b></div>
+  <div class="vorrat f-rot tippbar" id="schwerZeile" role="button" tabindex="0"><svg class="ico" aria-hidden="true"><use href="#i-tod"/></svg><span>Schwere Wunden</span><b id="schwer"></b></div>
+  <div class="vorrat f-knochen" id="narbenZeile" hidden><svg class="ico" aria-hidden="true"><use href="#i-tod"/></svg><span>Narben</span><b id="narben"></b></div>
+  <div class="vorrat f-wahn tippbar" id="mackenZeile" role="button" tabindex="0" hidden><svg class="ico" aria-hidden="true"><use href="#i-macken"/></svg><span>Macken</span><b id="macken"></b></div>
+  <div class="vorrat f-wahn tippbar" id="wahnZeile" role="button" tabindex="0" hidden><svg class="ico" aria-hidden="true"><use href="#i-macken"/></svg><span>Wahnsinn</span><b id="wahn"></b></div>
+  <h3>Vorräte</h3>
+  <div class="vorrat f-gruen"><svg class="ico" aria-hidden="true"><use href="#i-satt"/></svg><span id="futterName"></span><b id="futter"></b></div>
+  <div class="vorrat f-gruen"><svg class="ico" aria-hidden="true"><use href="#i-band"/></svg><span id="verbandName"></span><b id="verband"></b></div>
+  <div class="vorrat f-eisen"><svg class="ico" aria-hidden="true"><use href="#i-schrott"/></svg><span id="schrottName"></span><b id="schrott"></b></div>
+  <div class="vorrat f-senf"><svg class="ico" aria-hidden="true"><use href="#i-xp"/></svg><span>XP</span><b id="xpZahl"></b></div>
+</section>
+
+<section class="blatt" id="blattAktion" aria-label="Aktionen" hidden>
+  <header><h2>Aktionen</h2><button class="blattZu" id="zAktion" aria-label="Schließen">×</button></header>
+  <div class="tasten">
+    <button id="kFuettern" class="f-gruen"><svg class="ico" aria-hidden="true"><use href="#i-satt"/></svg><span><b id="kFuetternT"></b><small id="kFuetternK"></small></span></button>
+<button id="kRaufen" class="f-glut"><svg class="ico" aria-hidden="true"><use href="#i-krawall"/></svg><span><b id="kRaufenT"></b><small id="kRaufenK"></small></span></button>
+<button id="kSchlafen" class="f-gruen"><svg class="ico" aria-hidden="true"><use href="#i-schlaf"/></svg><span><b id="kSchlafenT"></b><small id="kSchlafenK"></small></span></button>
+<button id="kSammeln" class="f-rot"><svg class="ico" aria-hidden="true"><use href="#i-raus"/></svg><span><b id="kSammelnT"></b><small id="kSammelnK"></small></span></button>
+  </div>
+  <div class="optionen" style="margin-top:8px"><button id="kFlicken" class="f-gruen"><svg class="ico" aria-hidden="true"><use href="#i-band"/></svg><span id="kFlickenT"></span></button></div>
+</section>
+
+<section class="blatt" id="blattMehr" aria-label="Mehr" hidden>
+  <header><h2>Mehr</h2><button class="blattZu" id="zMehr" aria-label="Schließen">×</button></header>
+  <div class="optionen">
+    <button id="kSchrein" class="f-geist"><svg class="ico" aria-hidden="true"><use href="#i-schrein"/></svg><span>Schrein</span></button>
+    <button id="kChronik"><svg class="ico" aria-hidden="true"><use href="#i-chronik"/></svg><span>Chronik</span></button>
+    <button id="kWas"><svg class="ico" aria-hidden="true"><use href="#i-hilfe"/></svg><span>Was is was?</span></button>
+    <button id="kHilfe"><svg class="ico" aria-hidden="true"><use href="#i-hilfe"/></svg><span>Hilfe</span></button>
+    <button id="kExport"><svg class="ico" aria-hidden="true"><use href="#i-export"/></svg><span>Exportieren</span></button>
+    <button id="kImport"><svg class="ico" aria-hidden="true"><use href="#i-import"/></svg><span>Importieren</span></button>
+    <button id="kMehr"><svg class="ico" aria-hidden="true"><use href="#i-mehr"/></svg><span>Version, Neustart</span></button>
+  </div>
+  <input type="file" id="datei" accept=".json,application/json" hidden>
+  <p class="klein" id="status"></p>
+</section>
+
+<nav class="leiste" aria-label="Schnellzugriff">
+  <button id="nStatus" aria-label="Status"><svg class="ico" aria-hidden="true"><use href="#i-status"/></svg><span>Status</span></button>
+  <button id="nAktion" aria-label="Aktionen"><svg class="ico" aria-hidden="true"><use href="#i-aktion"/></svg><span>Aktionen</span></button>
+  <button id="nZeug" aria-label="Ausrüstung"><svg class="ico" aria-hidden="true"><use href="#i-zeug"/></svg><span>Ausrüstung</span></button>
+  <button id="nWerk" aria-label="Werkstatt"><svg class="ico" aria-hidden="true"><use href="#i-werk"/></svg><span>Werkstatt</span></button>
+  <button id="nErfolge" aria-label="Erfolge"><svg class="ico" aria-hidden="true"><use href="#i-erfolg"/></svg><span>Erfolge</span></button>
+  <button id="nMehr" aria-label="Mehr"><svg class="ico" aria-hidden="true"><use href="#i-mehr"/></svg><span>Mehr</span></button>
+</nav>
+<div hidden>
+  <button id="kZeug" class="f-knochen"><svg class="ico" aria-hidden="true"><use href="#i-zeug"/></svg><span>Ausrüstung</span></button>
+  <button id="kWerkstatt" class="f-eisen"><svg class="ico" aria-hidden="true"><use href="#i-werk"/></svg><span>Werkstatt</span></button>
+  <button id="kErfolge" class="f-senf"><svg class="ico" aria-hidden="true"><use href="#i-erfolg"/></svg><span>Erfolge</span></button>
+</div>
 <dialog id="dlg" aria-labelledby="dlgTitel"><h2 id="dlgTitel"></h2><div id="dlgInhalt"></div><div class="stapel" id="dlgTasten"></div></dialog>
 <dialog id="tasche" aria-labelledby="tTitel">
   <header><button id="tZurueck" aria-label="Zurück" hidden>‹</button><h2 id="tTitel" tabindex="-1"></h2><button id="tZu" aria-label="Schließen">×</button></header>
@@ -602,7 +671,7 @@ const GRAFIK = {
 
 <script>
 "use strict";
-const APP_VERSION = "0.8.0";
+const APP_VERSION = "0.9.0";
 
 // <REGELN> ------------------------------------------------------------
 // Grundregeln wie spiel.h in der Firmware. Abenteuer, Wunden, Tod, Werkstatt, Macken und
@@ -615,6 +684,10 @@ const STUFEN_XP = [
   [0, 360, 1440, 3600,  8400, 16800],
 ];
 let ZEITRAFFER = 1;
+// VORSCHAU: nur in der dev-Version true. Dort dauert jede Aktion höchstens 3 Sekunden. Im Live-Stand false.
+const VORSCHAU = false;
+const dauerSek = s => VORSCHAU ? Math.min(s, 3) : s;
+const SCHLAF_SEKUNDEN = 8 * 3600;                 // eine Nacht; in der Vorschau nach 3 Sekunden wach mit voller Energie
 // Abenteuer 1 bis 3. saft = nötig, kosten = verbraucht. Prozent: sieg, gefahr (Wunde), schwer (Anteil
 // schwerer Wunden), fund (Gegenstand bei Sieg), verband, ohr (Ohr ab). von/bis = Güte der Gegenstände.
 const ABENTEUER = [null,
@@ -744,6 +817,9 @@ function nachrechnen(s, jetzt, abwesend) {
     if (abwesend) vergehen(s, grenze(h, 0, ABWESEND_MAX_H), ABWESEND_MINDEST);
     else vergehen(s, h, 0);
   }
+  if (VORSCHAU && s.schlaeft && s.schlafBis && jetzt >= s.schlafBis) {   // Vorschau: die Nacht ist nach 3 Sekunden um
+    s.energie = saftMax(s); s.schlaeft = 0; s.schlafBis = 0; s.stunden.wach = 0; s.z.geweckt++;
+  }
   s.zeit = jetzt;
 }
 function stufe(xp, fraktion) {
@@ -783,19 +859,20 @@ function pennen(s) {                      // hinlegen oder wecken
   if (s.auftragEnde || s.tot) return "GEHT_NICHT";
   if (s.schlaeft && hat(s, TRAIT.WANDLER) && !s.gerufen) { s.gerufen = 1; return "SCHLAEFT_WEITER"; }
   s.gerufen = 0;
-  if (s.schlaeft) { s.schlaeft = 0; s.z.geweckt++; s.stunden.wach = 0; }
-  else { s.schlaeft = 1; s.z.seitSchlaf = 0; s.stunden.schlaf = 0; }
+  if (s.schlaeft) { s.schlaeft = 0; s.schlafBis = 0; s.z.geweckt++; s.stunden.wach = 0; }
+  else { s.schlaeft = 1; s.z.seitSchlaf = 0; s.stunden.schlaf = 0; if (VORSCHAU) s.schlafBis = s.zeit + dauerSek(SCHLAF_SEKUNDEN); }
   return "OK";
 }
 function sammelnStarten(s, jetzt) {
   if (beschaeftigt(s)) return "GEHT_NICHT";
   if (s.energie < 10) return "ZU_MUEDE";
-  s.auftragEnde = jetzt + (Math.trunc(SAMMELN_SEKUNDEN / ZEITRAFFER) || 1);
+  s.auftragEnde = jetzt + (Math.trunc(dauerSek(SAMMELN_SEKUNDEN) / ZEITRAFFER) || 1);
   return "OK";
 }
-function sammelnFertig(s, jetzt, zufall) {   // zufall: 1 bis 2
+function sammelnFertig(s, jetzt, zufall) {   // zufall: 1 bis 2 (Futter und Schrott)
   if (!s.auftragEnde || s.auftragArt || jetzt < s.auftragEnde) return false;
   s.auftragEnde = 0; s.xp += 5; s.futter += zufall; s.z.gammel += zufall;
+  s.schrott += zufall; s.z.schrott += zufall;   // Klauen bringt 1 bis 2 Schrott, gleiche Rolle wie Futter
   s.energie = grenze(s.energie - 8, 0, 100);
   s.zustand = grenze(s.zustand - 3, 0, 100);
   return true;
@@ -805,7 +882,7 @@ const kopfSchutz = s => s.koerper[7] === 1 ? 0 : Math.round(dingBonus(ding(s, s.
 const beinTempo = s => s.koerper[4] === 1 || s.koerper[5] === 1 ? 0 : Math.round(dingBonus(ding(s, s.beine)) / 2);
 // Jedes fehlende Bein und ein schiefer Fuß machen Touren 20 % länger
 const langsam = s => 1.2 ** ((s.koerper[4] === 1) + (s.koerper[5] === 1) + hat(s, TRAIT.FUSS)) * (bemalt(s, ROT) ? 0.85 : 1) * (1 - beinTempo(s) / 100);
-const auftragDauer = (s, art) => Math.trunc((art ? ABENTEUER[art].min * 60 * langsam(s) : SAMMELN_SEKUNDEN) / ZEITRAFFER) || 1;
+const auftragDauer = (s, art) => Math.trunc(dauerSek(art ? ABENTEUER[art].min * 60 * langsam(s) : SAMMELN_SEKUNDEN) / ZEITRAFFER) || 1;
 const saftNoetig = (s, art) => Math.max(ABENTEUER[art].saft, hat(s, TRAIT.PFLEGE) ? 50 : 0);
 const saftKosten = (s, art) => Math.trunc(ABENTEUER[art].kosten * (hat(s, TRAIT.KNOCHEN) ? 1.2 : 1));
 function losschicken(s, art, jetzt) {
@@ -1574,7 +1651,7 @@ function figur(g, s, n, ms, akt, auftrag, zeug = {}) {
     });
     if (schild && !armTeil) schildMalen();
     if (armTeil) teilEbene(stufenName("arm", armTeil) || "arm-" + seitenName(seite) + "-stumpf", armTeil === 1 ? sx : fx, armTeil === 1 ? sy : fy, B.ar * 1.2, () => arm(fx, fy, fr, armTeil, seite, armTeil === 1 ? sx : ex, armTeil === 1 ? sy : ey));
-    else if (!eigen) {
+    else if (!eigen && !schild) {                 // Schildhand: die Faust ist hinter dem Schild
       if (n === 5) { g.fillRoundRect(fx - fr, fy - fr * 0.85, fr * 2, fr * 1.7, 7, F.stahl); for (let i = -1; i <= 1; i++) { g.fillRect(fx + i * fr * 0.6 - 2, fy, 4, fr * 0.8, F.stahl2); g.fillTriangle(fx + i * fr * 0.6 - 6, fy + fr * 0.8, fx + i * fr * 0.6 + 6, fy + fr * 0.8, fx + i * fr * 0.6, fy + fr * 1.25, F.knochen); } }   // Eisenklaue
       else { g.fillCircle(fx, fy, fr, haut); for (let i = -1; i <= 1; i++) g.fillRect(fx + i * fr * 0.5 - fr * 0.07, fy - fr * 0.1, Math.max(1.5, fr * 0.14), fr * 0.75, dunkel); if (n > 2) for (let i = -1; i <= 1; i++) g.fillCircle(fx + i * fr * 0.5, fy - fr * 0.25, 3, F.stahl); }
       if ((haelt || klaut && seite > 0) && n < 5) {                       // Finger greifen um den Stiel
@@ -1737,7 +1814,7 @@ function auftragPruefen(offline) {
   const vorher = stufe(st.xp, st.fraktion), beute = 1 + zufall(2);
   if (!sammelnFertig(st, jetzt(), beute)) return;
   stolzBis = Date.now() + 4000;
-  sagen(NAMEN.beute + " +" + beute, 4000);
+  sagen(NAMEN.beute + " +" + beute + " Schrott", 4000);
   aufstiegPruefen(vorher); erfolgeMelden(); speichern();
 }
 let tasche = null;                                 // offene Tasche, siehe unten
@@ -1758,7 +1835,7 @@ function machen(tat, art, spruch, extra) {
   anzeigen();
   return e;
 }
-const knopf = (id, tat) => { $(id).onclick = () => lehre ? lehreTipp(id) : tat(); };       // im Lehrgang gilt nur der leuchtende Knopf
+const knopf = (id, tat) => { $(id).onclick = () => { if (lehre) return lehreTipp(id); if (["kFuettern", "kRaufen", "kSchlafen", "kSammeln", "kFlicken"].includes(id)) blattZu(); tat(); }; };   // Aktionen-Blatt schließt sich, damit die Figur frei ist       // im Lehrgang gilt nur der leuchtende Knopf
 knopf("kFuettern", () => machen(() => fuettern(st), "MAMPFEN"));
 knopf("kRaufen", () => machen(() => raufen(st), "KLOPPEN"));
 knopf("kSchlafen", () => machen(() => pennen(st)));
@@ -2292,6 +2369,72 @@ $("tZurueck").onclick = () => { if (tasche && tasche.sub !== null) uebersicht(ta
 $("tasche").oncancel = e => { if (tasche && tasche.sub !== null) { e.preventDefault(); uebersicht(tasche.seite); } };
 $("tasche").onclose = () => { tasche = null; anzeigen(); };      // ein wartender Bericht kommt mit dem nächsten Takt
 $("kZeug").onclick = () => tascheAuf();
+// Untere Leiste: Blätter für Status, Aktionen und Mehr, die übrigen Knöpfe leiten an die bestehenden weiter
+const BLAETTER = ["blattStatus", "blattAktion", "blattMehr"];
+const blattAuf = id => { const war = !$(id).hidden; for (const b of BLAETTER) $(b).hidden = true; if (!war) $(id).hidden = false; };
+const blattZu = () => { for (const b of BLAETTER) $(b).hidden = true; };
+$("nStatus").onclick = () => blattAuf("blattStatus");
+$("nAktion").onclick = () => blattAuf("blattAktion");
+$("nMehr").onclick = () => blattAuf("blattMehr");
+$("zStatus").onclick = blattZu; $("zAktion").onclick = blattZu; $("zMehr").onclick = blattZu;
+const leisteZu = (nid, kid) => { $(nid).onclick = () => { blattZu(); if ($(kid).disabled) return; $(kid).onclick(); }; };
+leisteZu("nZeug", "kZeug"); leisteZu("nWerk", "kWerkstatt"); leisteZu("nErfolge", "kErfolge");
+
+// Bedienung mit Richtungstasten und Mitte (Webversion, Vorlage für die Hardware)
+// HARDWARE-VORAUSSETZUNGEN (ESP32-S3, noch nicht vorhanden):
+//  - 4 Richtungstasten: oben, unten, links, rechts
+//  - 1 Mitte-Taste (bestätigt, öffnet im Spiel das Hauptmenü)
+//  - Zurück: Escape oder lange Mitte-Taste (eine Ebene zurück)
+//  - Auf dem Display muss der Fokus sichtbar sein (Rahmen um den markierten Eintrag)
+// Web-Entsprechung: Pfeiltasten, Enter, Escape
+const MENUE_TEILE = ["hauptmenue", "blattStatus", "blattAktion", "blattMehr"];
+let menueVon = false;                              // Blatt wurde aus dem Hauptmenü geöffnet
+const offenesTeil = () => MENUE_TEILE.find(id => !$(id).hidden) || null;
+const fokusAuf = id => { const e = navItems(id)[0]; if (e && e.focus) e.focus(); };
+const navItems = id => [...$(id).querySelectorAll("button")].filter(b => !b.disabled && !b.hidden);
+function menueAuf() { blattZu(); $("hauptmenue").hidden = false; menueVon = false; fokusAuf("hauptmenue"); }
+function menueZu() { $("hauptmenue").hidden = true; }
+function sheetAusMenue(id) { menueZu(); blattAuf(id); menueVon = true; }
+const aus = kid => () => { menueZu(); menueVon = false; if (!$(kid).disabled) $(kid).onclick(); };
+$("zMenue").onclick = () => { menueZu(); };
+$("mStatus").onclick = () => sheetAusMenue("blattStatus");
+$("mAktion").onclick = () => sheetAusMenue("blattAktion");
+$("mZeug").onclick = aus("kZeug");
+$("mWerk").onclick = aus("kWerkstatt");
+$("mSchrein").onclick = aus("kSchrein");
+$("mErfolge").onclick = aus("kErfolge");
+$("mChronik").onclick = aus("kChronik");
+$("mWas").onclick = aus("kWas");
+$("mExport").onclick = aus("kExport");
+$("mImport").onclick = aus("kImport");
+$("mHilfe").onclick = aus("kHilfe");
+$("mVersion").onclick = aus("kMehr");
+const SPALTEN = { hauptmenue: 3, blattStatus: 2, blattAktion: 2, blattMehr: 2 };
+const RICHTUNG = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+document.addEventListener("keydown", e => {
+  const teil = offenesTeil();
+  const dialogOffen = ["tasche", "kampf", "dlg"].some(id => $(id).open);
+  if (dialogOffen) return;                         // Dialoge bedient der Browser selbst
+  if (!teil) {
+    if (e.key === "Enter" && (!document.activeElement || document.activeElement === document.body)) { e.preventDefault(); menueAuf(); }
+    return;
+  }
+  if (e.key === "Escape") {
+    e.preventDefault();
+    if (teil !== "hauptmenue" && menueVon) { blattZu(); menueAuf(); } else { blattZu(); menueZu(); }
+    return;
+  }
+  if (RICHTUNG[e.key]) {
+    e.preventDefault();
+    const items = navItems(teil), cur = items.indexOf(document.activeElement);
+    if (!items.length) return;
+    const cols = SPALTEN[teil], [dx, dy] = RICHTUNG[e.key];
+    let i = cur < 0 ? 0 : cur + dx + dy * cols;
+    if (cur >= 0 && dx && i >= 0 && i < items.length && Math.floor(i / cols) !== Math.floor(cur / cols)) i = cur;
+    if (i < 0) i = 0; if (i >= items.length) i = items.length - 1;
+    items[i].focus && items[i].focus();
+  }
+});
 tippbar($("mackenZeile"), () => tascheAuf("psyche")); tippbar($("wahnZeile"), () => tascheAuf("psyche")); tippbar($("schwerZeile"), () => tascheAuf("koerper"));
 $("kErfolge").onclick = erfolgeZeigen; $("kChronik").onclick = zeigeChronik;
 
@@ -2300,7 +2443,7 @@ $("titel").textContent = NAMEN.titel; $("fraktion").textContent = NAMEN.fraktion
 $("futterName").textContent = NAMEN.futter; $("schrottName").textContent = NAMEN.schrott;
 $("kFuetternT").textContent = NAMEN.knopf.fuettern; $("kRaufenT").textContent = NAMEN.knopf.raufen;
 $("kFuetternK").textContent = NAMEN.kosten.fuettern; $("kRaufenK").textContent = NAMEN.kosten.raufen;
-$("kFlicken").textContent = NAMEN.knopf.flicken; $("verbandName").textContent = NAMEN.verband;
+$("kFlickenT").textContent = NAMEN.knopf.flicken; $("verbandName").textContent = NAMEN.verband;
 $("hinweisTest").hidden = !testmodus;
 const messer = {}, icon = n => '<svg class="ico" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
 const WERT_FARBE = { satt: "f-gruen", energie: "f-gruen", laune: "f-gruen", zustand: "f-eisen", krawall: "f-glut", glaube: "f-geist" };
@@ -2330,7 +2473,8 @@ const setze = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 function laune() { const s = stimmung(st); return Date.now() < stolzBis && s !== "SCHLAEFT" ? "STOLZ" : s; }
 function anzeigen() {
   const n = st.rang, s = laune(), xp = STUFEN_XP[st.fraktion], reif = duellReif(st);
-  setze($("rang"), NAMEN.stufen[n]); setze($("wer"), kreaturName(st.name) + (st.eisen ? " (Eisen)" : ""));
+  const wName = kreaturName(st.name) + (st.eisen ? " (Eisen)" : "");
+  setze($("rang"), NAMEN.stufen[n]); setze($("wer"), wName); setze($("wer2"), wName);
   const fort = wachstum() * 100 || (n < 5 ? 0 : 100);
   $("kDuell").hidden = !reif; $("kDuell").disabled = !!beschaeftigt(st);
   $("xp").firstElementChild.style.width = fort + "%"; $("xp").setAttribute("aria-valuenow", Math.floor(fort));
@@ -2528,6 +2672,7 @@ $("kMehr").onclick = () => {
   if (alt) tasten.push(["Vorherigen Spielstand zurückholen", () => dialog("Zurückholen?", vergleich(st, alt), [["Zurückholen", () => uebernehmen(alt, "Der vorherige Spielstand ist wieder da."), true], ["Abbrechen"]])]);
   const vor = lies("vor-6");
   if (vor) tasten.push(["Stand von vor 0.8.0 exportieren\nLäuft auch in der alten App", () => herunterladen(vor, "krawallgotchi_vor-0.8.0.json")]);
+  if (VORSCHAU) tasten.push(["Dev: +100 XP\nNur in der Vorschau", () => { const n = stufe(st.xp, st.fraktion); st.xp += 100; aufstiegPruefen(n); speichern(); anzeigen(); }]);
   if (testmodus) tasten.push(["Test: XP für das nächste Rangduell", () => {
     const n = stufe(st.xp, st.fraktion); if (n < 5) { st.xp = STUFEN_XP[st.fraktion][n + 1]; aufstiegPruefen(n); speichern(); anzeigen(); } }],
     ["Test: schwere Wunde", () => { const f = treffbar(st); if (f.length && verluste(st) + 1 < wundenGrenze(st)) { teilWeg(st, f[zufall(f.length)]); speichern(); anzeigen(); } }],
