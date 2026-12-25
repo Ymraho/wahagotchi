@@ -153,7 +153,7 @@ const NAMEN = {
     satt:    "Hunger. Sinkt von allein. Mampfen füllt sie.",
     energie: "Kraft. Jede Tour kostet welchen. Pennen füllt ihn.",
     laune:   "Laune. Kloppen und Siege machen gute.",
-    zustand: "Rüstung und Gesundheit. Unter 25 geht er nicht raus. Pennen, Mampfen und Werkstatt beulen es aus. Im Rangduell ist es sein Leben.",
+    zustand: "Rüstung und Gesundheit. Unter 25 geht er nicht raus. Pennen, Mampfen und Werkstatt bringen es wieder in Form. Im Rangduell ist es sein Leben.",
     krawall: "Aufgestaute Wut. Über 80 wird er rauflustig. Kloppen lässt sie raus.",
     glaube:  "Was er fest glaubt, wird wahr. Ab 30 wirkt Bemalung, ab 50 siegt er öfter. Baut Körperteile fast ohne Schrott. Siege bringen welchen.",
     futter:  "Futter. Gibt es beim Klauen und auf Touren.",
@@ -163,7 +163,7 @@ const NAMEN = {
     leicht:  "Kratzer und Löcher. Klebeband oder Pennen heilt sie. Bei 3 bleibt er daheim.",
     xp:      "Erfahrung. Voll? Dann wartet das Rangduell um die nächste Stufe.",
     macken:  "Bleibende Eigenheiten, gut oder schlecht. Der Schrein nimmt sie weg.",
-    wahn:    "Wächst durch Narben, Macken und verdorbenes Zeug. Ab 50 redet er wirr.",
+    wahn:    "Wächst durch Narben, verlorene Körperteile, Macken und verdorbenes Zeug. Ab 50 redet er wirr, ab 80 öfter. Antippen zeigt, woher es kommt.",
   },
   kosten: { fuettern: "1 Gammel, füllt Wampe", raufen: "macht Bock, kostet Saft", schlafen: "füllt Saft, heilt", raus: "Beute, XP, Gefahr", wecken: "Schluss mit Pennen", zurueck: "bricht die Tour ab", grab: "neu anfangen" },
 
@@ -443,6 +443,7 @@ const GRAFIK = {
   .hinweise { display: grid; gap: 8px; }
   .hinweise:empty { display: none; }
   @media (prefers-reduced-motion: reduce) { .schirm.wackel, .leucht { animation: none; } }
+  .tippbar { cursor: pointer; }
 </style>
 </head>
 <body>
@@ -497,8 +498,8 @@ const GRAFIK = {
     <div class="vorrat f-rot"><svg class="ico" aria-hidden="true"><use href="#i-wunde"/></svg><span>Leichte Wunden</span><b id="wunde"></b></div>
     <div class="vorrat f-rot"><svg class="ico" aria-hidden="true"><use href="#i-tod"/></svg><span>Schwere Wunden</span><b id="schwer"></b></div>
     <div class="vorrat f-knochen" id="narbenZeile" hidden><svg class="ico" aria-hidden="true"><use href="#i-tod"/></svg><span>Narben</span><b id="narben"></b></div>
-    <div class="vorrat f-wahn" id="mackenZeile" hidden><svg class="ico" aria-hidden="true"><use href="#i-macken"/></svg><span>Macken</span><b id="macken"></b></div>
-    <div class="vorrat f-wahn" id="wahnZeile" hidden><svg class="ico" aria-hidden="true"><use href="#i-macken"/></svg><span>Wahnsinn</span><b id="wahn"></b></div>
+    <div class="vorrat f-wahn tippbar" id="mackenZeile" role="button" tabindex="0" hidden><svg class="ico" aria-hidden="true"><use href="#i-macken"/></svg><span>Macken</span><b id="macken"></b></div>
+    <div class="vorrat f-wahn tippbar" id="wahnZeile" role="button" tabindex="0" hidden><svg class="ico" aria-hidden="true"><use href="#i-macken"/></svg><span>Wahnsinn</span><b id="wahn"></b></div>
     <h3>Vorräte</h3>
     <div class="vorrat f-gruen"><svg class="ico" aria-hidden="true"><use href="#i-satt"/></svg><span id="futterName"></span><b id="futter"></b></div>
     <div class="vorrat f-gruen"><svg class="ico" aria-hidden="true"><use href="#i-band"/></svg><span id="verbandName"></span><b id="verband"></b></div>
@@ -541,7 +542,7 @@ const GRAFIK = {
 
 <script>
 "use strict";
-const APP_VERSION = "0.6.0";
+const APP_VERSION = "0.7.0";
 
 // <REGELN> ------------------------------------------------------------
 // Grundregeln wie spiel.h in der Firmware. Abenteuer, Wunden, Tod, Werkstatt, Macken und
@@ -2014,6 +2015,29 @@ function erfolgeZeigen() {
   });
   dialog("Erfolge: " + n + " von " + NAMEN.erfolge.length, box, [["Schließen", null, true]]);
 }
+// Macken und Wahnsinn antippbar: zeigen Wirkung und Herkunft (Version 0.7.0)
+const tippbar = (el, f) => { el.onclick = f; el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); f(); } }; };
+const narbenZahl = s => { let n = 0; for (let i = 0; i < 9; i++) n += s.narben >>> i & 1; return n; };
+function mackenZeigen() {
+  const box = kasten();
+  box.append(liste(st.traits.map(t => NAMEN.traits[t - 1][0] + ": " + NAMEN.traits[t - 1][1]), "Keine Macken."));
+  dialog("Macken", box, [["Schließen", null, true]]);
+}
+function wahnZeigen() {
+  const w = wahnsinn(st), box = kasten(), n = narbenZahl(st), v = verluste(st), m = st.traits.length;
+  const z = PLAETZE.filter(p => st[p] > 60 && st[p] < FLICKWERK).length;
+  box.append(liste([
+    "Narben: " + n + " × 8 = " + n * 8,
+    "Verlorene Körperteile: " + v + " × 8 = " + v * 8,
+    "Macken: " + m + " × 12 = " + m * 12,
+    "Angelegtes verdorbenes Zeug: " + z + " × 10 = " + z * 10,
+  ], "Keine Quellen."));
+  absatz(box, w >= 80 ? "Irre (ab 80): Sprüche wirr alle 2 Runden." : w >= 50 ? "Wirr (ab 50): Sprüche wirr alle 3 Runden." : "Ruhig: noch keine wirren Sprüche.");
+  if (hat(st, TRAIT.KOMISCH)) absatz(box, "Komischer Kerl redet bei jedem Wert wirr.");
+  absatz(box, "Summe " + w + " von 100. Der Schrein nimmt keine Körperteile zurück, Macken nimmt er weg.");
+  dialog("Wahnsinn: " + w + " %", box, [["Schließen", null, true]]);
+}
+tippbar($("mackenZeile"), mackenZeigen); tippbar($("wahnZeile"), wahnZeigen);
 $("kErfolge").onclick = erfolgeZeigen; $("kChronik").onclick = zeigeChronik;
 
 // ---- Anzeige --------------------------------------------------------
@@ -2085,7 +2109,7 @@ function anzeigen() {
   setze($("schwer"), st.tot ? "tot" : v + ", tot bei " + max); $("schwer").classList.toggle("gefahr", v >= max - 1);
   setze($("wunde"), NAMEN.wunden[st.wunde] + (st.infektion ? ", gammelt: " + Math.max(1, Math.ceil(st.infektion * 60)) + " min" : "")); $("wunde").classList.toggle("gefahr", !!st.infektion);
   $("mackenZeile").hidden = !st.traits.length; setze($("macken"), st.traits.map(t => NAMEN.traits[t - 1][0]).join(", "));
-  $("wahnZeile").hidden = !wahnsinnig; setze($("wahn"), wahnsinnig + " %"); $("wahn").classList.toggle("gefahr", wahnsinnig >= 50); setze($("verband"), String(st.verband));
+  $("wahnZeile").hidden = !wahnsinnig; setze($("wahn"), wahnsinnig + " %" + (wahnsinnig >= 80 ? " (irre)" : wahnsinnig >= 50 ? " (wirr)" : "")); $("wahn").classList.toggle("gefahr", wahnsinnig >= 50); setze($("verband"), String(st.verband));
   $("kFlicken").disabled = !st.wunde || !!st.auftragEnde || !!st.tot;
   $("narbenZeile").hidden = !st.narben;
   setze($("narben"), narbenText(st.narben));
